@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha384-HhQLcojIokv7mOPNDhhIvpqeq7i6B2kNuUvdKSSlDRYi2oX5vXF0J2M9uNODEpNs'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Tus claves</title>
+<style>
+:root{color-scheme:light dark;--bg:#eceef1;--card:#fff;--text:#121316;--mut:#5b5e67;--line:#d5d8de;--btn:#121316;--btnt:#fff;--ok:#1a7f37;--bad:#b42318;--ens:#7a4b00;--ensbg:#fff1d6}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1012;--card:#1c1d21;--text:#f0f0f3;--mut:#a3a6af;--line:#34363c;--btn:#f0f0f3;--btnt:#121316;--ok:#5fd07f;--bad:#ff8d85;--ens:#ffd693;--ensbg:#33260d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,system-ui,sans-serif;padding:max(20px,env(safe-area-inset-top)) 16px 60px}
+main{max-width:560px;margin:0 auto}
+h1{font-size:26px;line-height:1.15;margin:0 0 6px}
+h2{font-size:19px;margin:0 0 6px}
+h3{font-size:16px;margin:16px 0 4px}
+p{margin:0 0 12px}.mut{color:var(--mut);font-size:15px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.ens{background:var(--ensbg);color:var(--ens);border-color:transparent}.ens p{margin:0}
+.sep{margin-top:22px}.arr{margin-top:12px}
+button{font:inherit;font-weight:600;line-height:1.2;border:1px solid var(--btn);background:var(--btn);color:var(--btnt);border-radius:12px;padding:13px 16px;min-height:48px;width:100%;margin-top:8px}
+button.sec{background:none;color:var(--text);border-color:var(--line)}
+button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #6b8cff;outline-offset:2px}
+ol.pal{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ol.pal li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:18px;font-weight:600}
+ol.pal span{color:var(--mut);font-weight:400;font-size:14px;margin-right:6px}
+code.cod{display:block;font:600 18px/1.7 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:12px;letter-spacing:.02em;overflow-wrap:anywhere;margin:12px 0}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+label.fila{display:flex;align-items:center;gap:8px;font-weight:400;min-height:36px}label.fila input{width:20px;height:20px;flex:none}
+input,textarea,select{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+textarea{font:12px/1.4 ui-monospace,Menlo,monospace;height:120px}#rob{font-size:12px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.masc{-webkit-text-security:disc}
+.msg{font-size:15px;margin:10px 0 0;min-height:1.4em}.ok{color:var(--ok)}.bad{color:var(--bad)}
+summary{font-weight:600;font-size:17px;cursor:pointer;min-height:32px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Tus claves</h1>
+<p class="mut">Se crean y se comprueban en este dispositivo. Esta página no envía ni guarda nada. Si sales de ella o la recargas, todo se borra y empiezas de nuevo.</p>
+<section class="ens" id="ens" hidden><p><b>Ensayo.</b> Las claves que crees aquí son desechables. No sirven para la app y no hay que mandárselas a nadie.</p></section>
+<section id="no" hidden><p class="bad" id="not" role="alert"></p></section>
+
+<section id="p0">
+<h2>Antes de empezar</h2>
+<p>Vas a recibir dos secretos. Ten a la mano dónde guardarlos:</p>
+<p><b>Frase de 7 palabras</b>, para entrar a la app. Guárdala en tu gestor de contraseñas.</p>
+<p><b>Código de recuperación</b>, por si pierdes la frase. Guárdalo fuera de este teléfono, por ejemplo en papel.</p>
+<p class="mut">No los mandes por chat a nadie, tampoco a Claude. Si pierdes los dos, la copia histórica no se puede abrir.</p>
+<button id="crear">Crear mis claves</button>
+<p class="msg" id="m0" role="alert"></p>
+</section>
+
+<section id="p1" hidden>
+<div id="tapado" hidden>
+<h2>Oculto</h2>
+<p class="mut">Tus secretos se ocultaron porque saliste de la página.</p>
+<button id="destapa">Mostrar otra vez</button>
+</div>
+<div id="abierto">
+<div id="bf">
+<h2>1. Guarda tu frase</h2>
+<ol class="pal" id="pal"></ol>
+<button class="sec" id="cf">Copiar frase</button>
+</div>
+<p class="mut" id="nf" hidden>Tu frase no cambia: sigue siendo la que ya tienes.</p>
+<div id="bc">
+<h2 class="sep">2. Guarda tu código de recuperación</h2>
+<code class="cod" id="cod"></code>
+<button class="sec" id="cc">Copiar código</button>
+</div>
+<p class="mut arr" id="nc" hidden>Tu código de recuperación no cambia: sigue siendo el que ya tienes.</p>
+<p class="mut arr">Lo que copies queda en el portapapeles hasta que copies otra cosa. Pégalo solo donde lo vas a guardar.</p>
+</div>
+<button id="listo">Ya los tengo guardados</button>
+</section>
+
+<section id="p2" hidden>
+<h2>3. Comprueba que los guardaste</h2>
+<p class="mut">Escríbelos o pégalos desde donde los guardaste. Si los escribes, usa el teclado de Apple.</p>
+<form id="fc" autocomplete="off">
+<label for="vf">Frase de 7 palabras</label><input id="vf" class="masc" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off">
+<label for="vc">Código de recuperación</label><input id="vc" class="masc" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off">
+<label class="fila"><input type="checkbox" id="vm"> Mostrar lo que escribo</label>
+<button id="comp">Comprobar</button>
+</form>
+<p class="msg" id="m2" role="status"></p>
+<button class="sec" id="volver">Volver a verlos</button>
+</section>
+
+<section id="p3" hidden>
+<h2>4. Copia tu paquete de claves cifradas</h2>
+<p class="ok" id="hecho"></p>
+<p>El paquete contiene tus claves públicas y <b>tus claves privadas cifradas</b>. Las privadas solo se recuperan con tu frase o con tu código de recuperación.</p>
+<p id="uso">Pégalo en el chat con Claude. Va a quedar en un archivo que cualquiera puede descargar: lo que lo protege es que nadie más conozca tu frase ni tu código.</p>
+<textarea id="pub" readonly autocomplete="off" aria-label="Paquete de claves cifradas"></textarea>
+<button id="cp">Copiar paquete</button>
+<p class="msg ok" id="m3" role="status"></p>
+<div id="br" hidden>
+<h2 class="sep">5. Guarda la clave del robot en GitHub</h2>
+<p id="usor">Es un secreto. Pégalo solo en GitHub, en un secret llamado <b>ROBOT_FIRMA</b>. No lo mandes por chat a nadie, tampoco a Claude.</p>
+<code class="cod masc" id="rob" aria-label="Clave del robot, oculta"></code>
+<button id="cr">Copiar clave del robot</button>
+<button class="sec" id="or">Ya la guardé, borrarla de aquí</button>
+<p class="msg" id="m4" role="status"></p>
+</div>
+<h2 class="sep">Huella de tu identidad</h2>
+<p class="mut">Claude te mostrará una huella antes de activar. Apruébala solo si es igual a esta. No es secreta.</p>
+<code class="cod" id="hue"></code>
+</section>
+
+<section>
+<h2>¿Cambiar la frase o crear una identidad nueva?</h2>
+<h3>Nadie más vio tu frase ni tu código</h3>
+<p>Cambia la frase. Tus claves privadas siguen siendo las mismas y solo se vuelven a cifrar. Las copias viejas del paquete <b>se siguen abriendo con la frase anterior</b>.</p>
+<h3>Alguien pudo ver tu frase o tu código</h3>
+<p>Cambiar la frase <b>no basta</b>. Con la frase vieja y una copia vieja del paquete, esa persona obtiene tus claves privadas y puede abrir tus datos, los de antes y los nuevos.</p>
+<p>Crea una identidad nueva con «Crear mis claves». Protege lo que se cifre desde ese momento. Lo que ya estaba cifrado con la identidad anterior hay que darlo por expuesto.</p>
+</section>
+
+<section>
+<details id="d2"><summary>Cambiar mi frase o mi código</summary>
+<p class="mut arr">Entra con el secreto que todavía tengas.</p>
+<form id="fr" autocomplete="off">
+<label for="rl">Tu paquete de claves cifradas actual</label><textarea id="rl" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea>
+<label for="rq">¿Qué quieres cambiar?</label><select id="rq"><option value="frase">Solo la frase</option><option value="codigo">Solo el código de recuperación</option><option value="ambos">Los dos</option><option value="robot">Solo la clave del robot</option></select>
+<label for="rs">Tu frase o tu código actual</label><input id="rs" type="password" autocomplete="off">
+<button id="rb">Cambiar</button>
+</form>
+<p class="msg" id="mr" role="status"></p>
+</details>
+</section>
+
+<section>
+<details id="d1"><summary>Abrir mi copia histórica</summary>
+<p class="mut arr">Elige el archivo .leo que guardaste. Se abre aquí mismo, sin subirlo a ningún lado. Usa la frase o el código que tenías cuando se creó la copia.</p>
+<form id="fh" autocomplete="off">
+<label for="hf">Archivo</label><input type="file" id="hf">
+<label for="hs">Frase o código</label><input id="hs" type="password" autocomplete="off">
+<button id="ha">Comprobar que abre</button>
+</form>
+<p class="msg" id="mh" role="status"></p>
+<button class="sec" id="hd" hidden>Guardar la copia abierta, sin cifrar</button>
+</details>
+</section>
+</main>
+<script src="fijo.js?v=9639ad95" integrity="sha384-Y6fiwPLNaBqhbTbAtwmwKOnr4RBckBACh/+hkZUGoPy3wqiVEa3PMrYyQJ8biNir"></script>
+<script src="cripto.js?v=d741460b" integrity="sha384-jVsaL8JNC9aFmAFo6DuNzUei3ifK0QTqSlui0DXupV3L+D11T2FnuVin5VobB0m9"></script>
+<script src="palabras.js?v=45fccd72" integrity="sha384-G3wSRZ2i9bXD+DCA8q9vGjlAMeJuWnitlDP+sOGb281a0UWaIT3AcuZmBWnQk1nC"></script>
+<script>
+'use strict';
+const $=q=>document.querySelector(q),ver=(q,v)=>{$(q).hidden=!v},ENSAYO=typeof FIJO==='undefined'||FIJO.uso!=='real'||location.hash==='#ensayo';
+/* Los secretos viven solo en T, en memoria. Se borran al comprobarlos, al salir de la página y al recargar. */
+let T=null,abierta=null,turno=0,ocupada=false;
+const dice=(q,t,c)=>{const m=$(q);m.className='msg'+(c?' '+c:'');m.textContent=t||''};
+const toma=id=>{const e=$(id),v=e.value;e.value='';return v};                    // lee un campo sensible y lo vacía en el mismo paso
+const enmascara=si=>{$('#vf').classList.toggle('masc',si);$('#vc').classList.toggle('masc',si);$('#vm').checked=!si};
+/* la clave del robot va en texto normal, no en un campo: lo que hay en un campo el navegador lo puede guardar en el disco para restaurar la pestaña */
+const tiraRobot=()=>{$('#rob').textContent='';$('#rob').classList.add('masc');ver('#br',false)};
+const quita=()=>{$('#pal').replaceChildren();$('#cod').textContent=''};
+const pasos=p=>{for(const x of ['p0','p1','p2','p3'])ver('#'+x,x===p);scrollTo(0,0)};
+function pinta(){
+  ver('#tapado',false);ver('#abierto',true);ver('#bf',!!T.frase);ver('#nf',!T.frase);ver('#bc',!!T.codigo);ver('#nc',!T.codigo);quita();
+  if(T.frase)$('#pal').replaceChildren(...T.frase.split(' ').map((w,i)=>{const l=document.createElement('li'),n=document.createElement('span');n.textContent=i+1;l.append(n,w);return l}));
+  if(T.codigo)$('#cod').textContent=T.codigo;
+}
+/* al cambiar de app o de pestaña: nada queda a la vista. Los secretos siguen en memoria para poder terminar */
+function tapa(){enmascara(true);if(T&&!$('#p1').hidden){quita();ver('#abierto',false);ver('#tapado',true)}}
+/* al salir de la página, recargar o volver con «atrás»: no queda nada */
+function borraTodo(){T=null;abierta=null;turno++;quita();$('#hue').textContent='';tiraRobot();enmascara(true);for(const i of ['#vf','#vc','#hs','#rs','#hf','#rl','#pub'])$(i).value='';for(const i of ['#m0','#m2','#m3','#m4','#mr','#mh'])dice(i,'');ver('#hd',false);pasos('p0')}
+addEventListener('hashchange',()=>location.reload());addEventListener('pagehide',borraTodo);addEventListener('pageshow',e=>{if(e.persisted)borraTodo()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)tapa()});addEventListener('blur',tapa);
+/* hace un trabajo con un botón ocupado. Si falla, lo dice; si mientras tanto saliste de la página, tira el resultado */
+async function trabaja(b,txt,q,f,si){
+  if(ocupada)return;ocupada=true;const t=b.textContent,n=turno;b.disabled=true;b.textContent=txt;dice(q,'');
+  try{await new Promise(r=>setTimeout(r,30));const fin=await f();if(n===turno)fin()}
+  catch(e){if(n===turno)dice(q,(si||'')+(e.tipo?e.message:'Este dispositivo no pudo completar el cifrado ('+(e.name||'error')+'). Actualiza el navegador y prueba en Safari o Chrome.'),'bad')}
+  finally{ocupada=false;b.disabled=false;b.textContent=t}
+}
+async function copia(b,txt){let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(_){const a=document.createElement('textarea');a.autocomplete='off';a.value=txt;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=ok?'Copiado':'No pude copiar: cópialo a mano';setTimeout(()=>{b.textContent=t},1800);return ok}
+const NO=typeof Cripto==='undefined'||typeof PALABRAS==='undefined'||typeof FIJO==='undefined'||!window.crypto||!crypto.subtle?'Aquí no se pueden crear claves. Abre la página en Safari o Chrome, con conexión, y recárgala.':!ENSAYO&&location.origin!==FIJO.origen?'Las claves reales solo se crean en el dominio propio de la app. Este no es.':'';
+if(NO){ver('#no',true);$('#not').textContent=NO;for(const b of ['#crear','#rb','#ha'])$(b).disabled=true}
+if(ENSAYO){ver('#ens',true);$('#uso').textContent='Es un ensayo: no mandes este paquete a nadie. Cópialo solo para probar «Cambiar mi frase o mi código» en esta misma página.';$('#usor').textContent='Es un ensayo: no la guardes en GitHub ni la mandes. Solo comprueba que el botón la copia.'}
+$('#crear').onclick=()=>trabaja($('#crear'),'Creando…','#m0',async()=>{const k=await Cripto.crearLlaves(PALABRAS,{uso:ENSAYO?'ensayo':'real',origen:location.origin});return()=>{T={...k,nota:'Los dos secretos abren el paquete: comprobado.'};pinta();pasos('p1')}},'No se crearon las claves y no hay nada que guardar. ');
+$('#cf').onclick=e=>{if(T&&T.frase)copia(e.currentTarget,T.frase)};$('#cc').onclick=e=>{if(T&&T.codigo)copia(e.currentTarget,T.codigo)};
+$('#destapa').onclick=()=>{if(T)pinta()};
+$('#listo').onclick=()=>{quita();enmascara(true);dice('#m2','');pasos('p2')};
+$('#volver').onclick=()=>{if(T){for(const i of ['#vf','#vc'])$(i).value='';pinta();pasos('p1')}};
+$('#vm').onchange=e=>enmascara(!e.target.checked);
+$('#fc').onsubmit=e=>{e.preventDefault();if(ocupada||!T)return;const f=toma('#vf'),c=toma('#vc'),t=T;
+  trabaja($('#comp'),'Comprobando…','#m2',async()=>{
+    const no=m=>{throw new Cripto.ErrorCripto('secreto',m+' Borré los dos campos: escríbelos otra vez.')},p=Cripto.palabrasDe(f),i=p.findIndex(w=>!PALABRAS.some(x=>Cripto.sinAcento(x)===w));
+    if(p.length!==7)no(`La frase lleva 7 palabras; escribiste ${p.length}.`);if(i>=0)no(`Revisa la palabra ${i+1}: no está en la lista.`);
+    if(!await Cripto.codigoValido(c))no('El código no está completo o tiene un error.');
+    try{await Cripto.abrirLlaves(t.llaves,f)}catch(x){if(x.tipo!=='secreto')throw x;no('Esa frase no abre el paquete.')}
+    try{await Cripto.abrirLlaves(t.llaves,c)}catch(x){if(x.tipo!=='secreto')throw x;no('Ese código no abre el paquete.')}
+    const id=await Cripto.identidad(t.llaves);
+    return()=>{$('#pub').value=JSON.stringify(t.llaves);$('#hecho').textContent=t.nota;tiraRobot();$('#rob').textContent=t.robot||'';ver('#br',!!t.robot);$('#hue').textContent=id.match(/.{4}/g).join(' ');T=null;dice('#m3','');dice('#m4','');pasos('p3')};
+  })};
+$('#cp').onclick=async e=>{await copia(e.currentTarget,$('#pub').value);dice('#m3',ENSAYO?'Copiado. Es de ensayo: no lo mandes.':'Ahora pégalo en el chat.','ok')};
+$('#cr').onclick=async e=>{const v=$('#rob').textContent;if(!v)return;const ok=await copia(e.currentTarget,v);if(!ok)$('#rob').classList.remove('masc');dice('#m4',!ok?'Tócala para seleccionarla y cópiala a mano.':ENSAYO?'Copiada. Es de ensayo: no hace falta guardarla.':'Pégala en GitHub y vuelve para borrarla de aquí.')};
+$('#or').onclick=tiraRobot;
+$('#fr').onsubmit=e=>{e.preventDefault();if(ocupada)return;const s=toma('#rs'),que=$('#rq').value;
+  trabaja($('#rb'),'Cambiando…','#mr',async()=>{
+    let ll;try{ll=JSON.parse($('#rl').value)}catch(_){throw new Cripto.ErrorCripto('formato','Pega el texto completo de tu paquete de claves cifradas.')}
+    await Cripto.firmado(ll);if((ll.uso==='ensayo')!==ENSAYO)throw new Cripto.ErrorCripto('formato',ENSAYO?'En el ensayo solo se usan paquetes de ensayo.':'Ese paquete es de un ensayo. No sirve para la app.');
+    const k=await Cripto.renovar(ll,s,PALABRAS,que),el=que==='ambos'?'Los secretos anteriores ya no están':que==='frase'?'La frase anterior ya no está':'El código anterior ya no está';
+    return()=>{T={...k,nota:que==='robot'?'Tu frase y tu código no cambian. El robot necesita la clave nueva para volver a publicar.':(k.reemplazado?'Comprobado: el secreto con el que entraste ya no abre este paquete. ':`${el} en este paquete. `)+'Las copias viejas del paquete se siguen abriendo con los secretos anteriores.'};$('#rl').value='';$('#d2').open=false;pinta();pasos('p1')};
+  })};
+$('#fh').onsubmit=e=>{e.preventDefault();if(ocupada)return;const s=toma('#hs'),a=$('#hf').files[0];abierta=null;ver('#hd',false);
+  trabaja($('#ha'),'Abriendo…','#mh',async()=>{if(!a)throw new Cripto.ErrorCripto('formato','Elige primero el archivo.');const u=await Cripto.abrirArchivo(new Uint8Array(await a.arrayBuffer()),s);return()=>{abierta=u;dice('#mh',`Abre bien y está completa (${(u.length/1048576).toFixed(1)} MB).`,'ok');ver('#hd',true)}})};
+$('#hd').onclick=()=>{if(!abierta)return;const u=URL.createObjectURL(new Blob([abierta],{type:'application/x-tar'})),l=document.createElement('a');l.href=u;l.download='historial_abierto.tar';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha384-qRYaPlE/knSQWL+wlCAfDNMx7TeDbu0IrluFcAVVx+f8jpOl+PpInJRddCNXFJ8a'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Ensayo</title>
+<style>
+:root{color-scheme:light dark;--bg:#eceef1;--card:#fff;--text:#121316;--mut:#5b5e67;--line:#d5d8de;--btn:#121316;--btnt:#fff;--ok:#1a7f37;--bad:#b42318}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1012;--card:#1c1d21;--text:#f0f0f3;--mut:#a3a6af;--line:#34363c;--btn:#f0f0f3;--btnt:#121316;--ok:#5fd07f;--bad:#ff8d85}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,system-ui,sans-serif;padding:max(20px,env(safe-area-inset-top)) 16px 60px}
+main{max-width:560px;margin:0 auto}
+h1{font-size:26px;line-height:1.15;margin:0 0 6px}h2{font-size:19px;margin:0 0 6px}p{margin:0 0 12px}.mut{color:var(--mut);font-size:15px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+button,a.btn{display:block;text-align:center;text-decoration:none;font:inherit;font-weight:600;line-height:1.2;border:1px solid var(--btn);background:var(--btn);color:var(--btnt);border-radius:12px;padding:14px 16px;min-height:48px;width:100%;margin:10px 0 0}
+button:disabled{opacity:.45}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #6b8cff;outline-offset:2px}
+ul{list-style:none;margin:12px 0 0;padding:0}li{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+li b.ok{color:var(--ok)}li b.bad{color:var(--bad)}
+label{display:flex;gap:12px;align-items:flex-start}label input{width:24px;height:24px;flex:none;margin:0}
+textarea{width:100%;font:12px/1.4 ui-monospace,Menlo,monospace;height:140px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.msg{font-size:15px;margin:10px 0 0;min-height:1.4em}.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<main>
+<h1>Ensayo</h1>
+<p class="mut">Todo aquí usa claves desechables. Ábrelo en Safari, no dentro de otra app. No guardes estas claves para la app real y no mandes a nadie la frase, el código ni el paquete.</p>
+
+<section>
+<h2>1. Pruebas automáticas</h2>
+<p class="mut">El teléfono crea claves de prueba, intenta romperlas y las tira. No se muestran.</p>
+<button id="auto">Probar este dispositivo</button>
+<p class="msg" id="ma" role="status"></p>
+<ul id="la"></ul>
+</section>
+
+<section>
+<h2>2. Pruebas a mano</h2>
+<p class="mut">Cada página se abre en otra pestaña y avisa que es un ensayo. Vuelve aquí para marcar lo que sí pasó.</p>
+<a class="btn" href="./" target="_blank" rel="noopener">Abrir la app</a>
+<a class="btn" href="claves.html#ensayo" target="_blank" rel="noopener">Abrir la página de claves</a>
+<ul id="lm"></ul>
+</section>
+
+<section>
+<h2>3. Resultado</h2>
+<p class="mut">Este texto solo dice qué pasó y qué no, y la versión de tu navegador. No lleva claves: se puede pegar en el chat.</p>
+<textarea id="res" readonly aria-label="Resultado del ensayo"></textarea>
+<button id="cr">Copiar resultado</button>
+</section>
+
+<section>
+<h2>4. Al terminar</h2>
+<p>Borra la frase de ensayo de tu gestor de contraseñas, toca «Borrar todo de este dispositivo» en la app y cierra las otras pestañas.</p>
+</section>
+</main>
+<script src="cripto.js?v=d741460b" integrity="sha384-jVsaL8JNC9aFmAFo6DuNzUei3ifK0QTqSlui0DXupV3L+D11T2FnuVin5VobB0m9"></script>
+<script src="palabras.js?v=45fccd72" integrity="sha384-G3wSRZ2i9bXD+DCA8q9vGjlAMeJuWnitlDP+sOGb281a0UWaIT3AcuZmBWnQk1nC"></script>
+<script src="ensayo.js?v=c9549454" integrity="sha384-LJNRYhduJCz9HoROnHILSXYfpCyW0gy7TRJEcsszTKCSVFz3aQwVB33gtEZYAG3i"></script>
+<script>
+'use strict';
+const $=q=>document.querySelector(q);let R=[];
+const MANO=[
+ ['app-aviso','App: arriba dice «Ensayo» y pide la frase.'],
+ ['app-mala','App: con una frase equivocada no entró y el campo quedó vacío.'],
+ ['app-frase','App: con la frase de ensayo que te dio Claude entré y vi una liga inventada.'],
+ ['app-vistas','App: abrí Roster, Liga, Agentes, Trades y Minas de oro sin errores.'],
+ ['app-pref','App: marqué un intocable, cerré sesión, volví a entrar y seguía marcado.'],
+ ['app-cerrar','App: al cerrar sesión pidió la frase otra vez, y recargar tampoco entró solo.'],
+ ['app-atras','App: fui a otra página y volví con «atrás»: pidió la frase.'],
+ ['app-codigo','App: con el código de ensayo también entré.'],
+ ['app-gestor','App: mi gestor de contraseñas guardó la frase y la rellenó con Face ID.'],
+ ['app-bloqueo','App: la dejé más de 10 minutos en segundo plano y al volver pidió la frase.'],
+ ['crear','Claves: toqué «Crear mis claves» y aparecieron 7 palabras y un código.'],
+ ['ocultar','Claves: cambié a otra app y al volver decía «Oculto». «Mostrar otra vez» enseñó los mismos.'],
+ ['error','Claves: cambié una palabra a propósito; salió un mensaje y los dos campos quedaron vacíos.'],
+ ['comprobar','Claves: puse los correctos y salieron el paquete, la clave del robot y la huella.'],
+ ['cambiar','Claves: copié el paquete y cambié solo la frase. La nueva sirvió y la vieja ya no.'],
+ ['atras','Claves: con los secretos a la vista fui a otra página y volví: empezó desde el principio.']];
+function fila(ul,...x){const l=document.createElement('li');l.append(...x);ul.append(l);return l}
+MANO.forEach(([id,t])=>{const l=document.createElement('label'),i=document.createElement('input'),s=document.createElement('span');i.type='checkbox';i.id='m-'+id;i.onchange=escribe;s.textContent=t;l.append(i,s);fila($('#lm'),l)});
+function escribe(){$('#res').value=['Ensayo de claves, '+new Date().toLocaleString('es-MX'),navigator.userAgent,'','Automáticas: '+(R.length?R.filter(x=>x.ok).length+' de '+R.length:'sin hacer'),...R.map(x=>`${x.ok?'bien':'MAL'} ${x.id} ${x.ms} ms${x.e?' ('+x.e+')':''}`),'','A mano: '+MANO.filter(([i])=>$('#m-'+i).checked).length+' de '+MANO.length,...MANO.map(([i])=>`${$('#m-'+i).checked?'sí':'NO'} ${i}`)].join('\n')}
+const listo=typeof Cripto!=='undefined'&&typeof PALABRAS!=='undefined'&&typeof Ensayo!=='undefined';
+if(!listo){$('#auto').disabled=true;$('#ma').className='msg bad';$('#ma').textContent='No cargaron todos los archivos. Recarga la página.'}
+$('#auto').onclick=async()=>{const b=$('#auto');b.disabled=true;$('#la').replaceChildren();$('#ma').textContent='Probando… puede tardar unos segundos.';
+  R=await Ensayo.corre(Cripto,PALABRAS,r=>{const m=document.createElement('b');m.className=r.ok?'ok':'bad';m.textContent=r.ok?'Bien. ':'Falló. ';fila($('#la'),m,r.txt+(r.e?' ('+r.e+')':''))});
+  const n=R.filter(x=>x.ok).length;$('#ma').textContent=n===R.length?`Pasaron las ${n} pruebas.`:`Pasaron ${n} de ${R.length}.`;b.disabled=false;escribe()};
+$('#cr').onclick=async()=>{const b=$('#cr');let ok=true;try{await navigator.clipboard.writeText($('#res').value)}catch(_){$('#res').select();ok=document.execCommand('copy')}b.textContent=ok?'Copiado':'Cópialo a mano';setTimeout(()=>{b.textContent='Copiar resultado'},1800)};
+escribe();
+</script>
+</body>
+</html>

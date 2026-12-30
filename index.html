@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fantasy</title>
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha384-X5TbPVm1uuOCTfSyu+yVRO+4ug39k/RnelYowetwX+/aa+RSFr7EBFn/m6Encr6l'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://a.espncdn.com; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e3e4e7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one phone column on a light-gray field; frosted white glass cards; black buttons and accents. */
+:root{
+  --ink:#0c0c0e; --bg:#e3e4e7; --text:#101012; --mut:#6a6d75;
+  --line:rgba(0,0,0,.09);
+  --amber:#101012; --good:#101012; --warn:#4a4c52; --bad:#101012;
+  --display:'Barlow Condensed','Arial Narrow',sans-serif; --body:'DM Sans',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.4;
+  background-image:linear-gradient(115deg,#f4f5f7 0%,#d2d4d9 22%,#f1f2f4 38%,#aeb1b8 58%,#eceef0 74%,#c3c5cb 100%);
+  background-attachment:fixed;position:relative;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.wrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 0;display:flex;flex-direction:column;gap:14px}
+.glass{position:relative;background:linear-gradient(145deg,rgba(255,255,255,.38),rgba(255,255,255,.08) 50%,rgba(255,255,255,.26));border:1px solid rgba(255,255,255,.55);border-radius:26px;
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1.5px 1px rgba(255,255,255,.4),inset 1.5px 0 1px rgba(255,255,255,.5),inset -1.5px 0 1px rgba(255,255,255,.3),0 10px 32px rgba(30,32,40,.14);-webkit-backdrop-filter:blur(14px) saturate(190%) brightness(1.06);backdrop-filter:blur(14px) saturate(190%) brightness(1.06)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.7) 0,rgba(255,255,255,0) 22%,rgba(255,255,255,0) 78%,rgba(255,255,255,.35) 100%);opacity:.7}
+.av{position:relative;width:44px;height:44px;flex:none;border-radius:50%;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(170,173,181,.8));border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 1px #fff,0 3px 8px rgba(0,0,0,.15);display:grid;place-items:center;font:700 14px var(--display);color:#3a3b41;overflow:hidden}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;background:#d4d5da}
+.av.sm{width:34px;height:34px;font-size:12px}
+.slot{width:36px!important}
+.card{padding:16px}
+h1,h2,h3{font-family:var(--display);margin:0;font-weight:700;letter-spacing:.01em;text-wrap:balance}
+h1{font-size:34px;line-height:1}
+h2{font-size:21px}
+h3{font-size:16px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sub{color:var(--mut);font-size:13px;margin-top:4px}
+.btn{font:700 14px var(--body);color:#fff;background:linear-gradient(180deg,#3a3b41,#0c0c0e);border:0;border-radius:14px;padding:10px 16px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.25);white-space:nowrap}
+.btn:focus-visible,.tab:focus-visible,.chip:focus-visible,.arrow:focus-visible{outline:2px solid #0c0c0e;outline-offset:2px}
+.btn.ghost{background:rgba(255,255,255,.7);color:#0c0c0e;border:1px solid rgba(0,0,0,.1);padding:10px 14px;font-size:16px;box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(0,0,0,.1)}
+.btn[disabled]{opacity:.5;cursor:default}
+.big{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.mut{color:var(--mut)}
+.num{font-variant-numeric:tabular-nums}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat .big{font-size:46px;line-height:1}
+.stat .lab{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.gap{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--line)}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.75);white-space:nowrap}
+.pill.O{background:#0c0c0e;color:#fff;border-color:#0c0c0e}
+.pill.DTD{background:transparent;border:1px dashed #4a4c52}
+.pill.good{background:#d8d9dd}
+.pill.amber{background:#c4c6cb}
+.slot{width:42px;flex:none;text-align:center;font:700 13px var(--display);letter-spacing:.04em;padding:6px 0;border-radius:10px;background:#0c0c0e;color:#fff}
+.slot.BE{background:rgba(0,0,0,.08);color:var(--mut)}
+.slot.IR{background:transparent;border:1px dashed #8d9098;color:var(--mut)}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .nm{font-weight:700;overflow-wrap:anywhere}
+.item .meta{font-size:12px;color:var(--mut)}
+.val{font:700 20px var(--display);text-align:right;min-width:46px;font-variant-numeric:tabular-nums}
+.dayhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.arrow{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.75);color:var(--text);font-size:20px;cursor:pointer}
+.arrow[disabled]{opacity:.35;cursor:default}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:600 13px var(--body);padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.75);color:var(--text);cursor:pointer}
+.chip.on{background:#0c0c0e;color:#fff;border-color:#0c0c0e}
+.chips.sc{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+.chips.sc::-webkit-scrollbar{display:none}
+.chips.sc .chip{flex:0 0 auto}
+.bar{height:8px;border-radius:99px;background:rgba(0,0,0,.1);overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#a3a5ac,#5a5c63);border-radius:99px}
+.bar.me>i{background:linear-gradient(90deg,#2c2d32,#0c0c0e)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 12px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+nav .glass{pointer-events:auto;display:flex;gap:4px;padding:6px;border-radius:26px;width:100%;max-width:560px}
+.tab{flex:1;min-width:0;font:600 11.5px var(--body);padding:10px 1px;border-radius:20px;border:0;background:transparent;color:var(--mut);cursor:pointer}
+.tab.on{background:#0c0c0e;color:#fff}
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+.note{font-size:12px;color:var(--mut)}
+.warnbox{border-left:3px solid #0c0c0e;padding:8px 12px;background:rgba(0,0,0,.05);border-radius:10px;font-size:13px}
+.ai{white-space:normal;font-size:14.5px}
+.ai p{margin:0 0 10px}.ai ul{margin:0 0 10px;padding-left:20px}.ai strong{color:var(--ink)}
+.ai h4{font:700 16px var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--text);margin:14px 0 6px}
+input[type=range]{width:100%;accent-color:#0c0c0e}
+.scroll{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table.wk{border-collapse:collapse;font-size:12px;width:100%;min-width:430px}
+table.wk th,table.wk td{padding:7px 6px;text-align:center;border-top:1px solid var(--line);white-space:nowrap}
+table.wk th{font-weight:600;color:var(--mut);border-top:0;line-height:1.2}
+table.wk td:first-child,table.wk th:first-child{text-align:left;position:sticky;left:0;background:#f1f1f3;z-index:1;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+table.wk .y{font-weight:700}
+table.wk .n{color:#b4b6bc}
+table.wk .lk{text-decoration:line-through;color:var(--mut)}
+.right{text-align:right}
+@media (prefers-reduced-motion:no-preference){.btn,.chip,.tab{transition:transform .12s}.btn:active,.chip:active{transform:scale(.97)}}
+.tap{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tap:active{background:rgba(0,0,0,.04)}
+.chev{color:var(--mut);font-size:22px;padding-left:2px}
+#sheet{position:fixed;inset:0;z-index:50;overflow-y:auto;display:none;-webkit-overflow-scrolling:touch;background:linear-gradient(115deg,#f4f5f7 0%,#d2d4d9 22%,#f1f2f4 38%,#aeb1b8 58%,#eceef0 74%,#c3c5cb 100%)}
+#sheet.open{display:block}
+@media (prefers-reduced-motion:no-preference){#sheet.open .wrap{animation:shin .22s ease-out}@keyframes shin{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}}
+.shbar{display:flex;align-items:center;gap:12px}
+ul.why,ol.why{margin:8px 0 0;padding-left:20px;font-size:14px}
+.verdict{margin:12px 0 0;font-size:16px;line-height:1.35}ul.why li,ol.why li{margin:0 0 8px}
+.chip.auto{border-style:dashed}
+.chip.sm{font-size:12px;padding:5px 11px}
+.htop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.seg{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;background:rgba(0,0,0,.08);border-radius:99px;padding:3px;isolation:isolate}
+.seg i{position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:99px;background:#0c0c0e;box-shadow:0 3px 8px rgba(0,0,0,.3);transition:transform .28s cubic-bezier(.3,.8,.25,1)}
+.seg[data-p="1"] i{transform:translateX(100%)}
+.seg button{font:600 13px var(--body);color:var(--text);background:none;border:0;border-radius:99px;padding:7px 14px;cursor:pointer;transition:color .2s;white-space:nowrap}
+.seg button.on{color:#fff}
+.mbtn{position:relative;display:inline-flex;align-items:center;gap:5px;font:600 13px var(--body);color:var(--text);background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:99px;padding:7px 12px;white-space:nowrap}
+.mbtn[hidden]{display:none}
+.chv{display:inline-block;font-size:11px;transform:translateY(-2px);opacity:.7}
+.oppw{position:relative}
+select.ovl{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none;z-index:2;-webkit-tap-highlight-color:transparent}
+.tiny{font-size:11px;opacity:.8}
+@media (prefers-reduced-motion:reduce){.seg i{transition:none}}
+
+.trbar{position:sticky;top:8px;z-index:6;display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 12px;border-radius:18px;background:#ecedf0;border:1px solid rgba(0,0,0,.1);box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.trbar .grow{overflow-wrap:anywhere}
+#tabs:empty{display:none}
+.tapada #app,.tapada #tabs,.tapada #sheet{visibility:hidden}
+.sbox{width:100%;box-sizing:border-box;font:500 16px var(--body);padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.82);color:var(--text);outline:none;-webkit-appearance:none;appearance:none}
+.sbox:focus{border-color:#0c0c0e;box-shadow:0 0 0 3px rgba(12,12,14,.1)}
+.dim{opacity:.55}
+.val .sub{font:600 11px var(--body);color:var(--mut);letter-spacing:0}
+
+/* Modo oscuro: sigue la configuración del teléfono. Fondo gris muy oscuro, tarjetas gris oscuro, y lo que era negro pasa a un gris más claro. */
+@media (prefers-color-scheme:dark){
+.trbar{background:#2a2b2f;border-color:rgba(255,255,255,.14)}
+.seg{background:rgba(255,255,255,.1)}.seg i{background:#6a6c74}.mbtn{background:rgba(255,255,255,.08)}
+:root{--ink:#f1f2f4;--bg:#121315;--text:#ececef;--mut:#9b9ea7;--line:rgba(255,255,255,.12);--amber:#ececef;--good:#ececef;--warn:#b8bac1;--bad:#ececef;color-scheme:dark}
+body{background-image:linear-gradient(115deg,#1c1d20 0%,#111214 22%,#191a1d 38%,#27282c 58%,#131416 74%,#222326 100%)}
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.04) 50%,rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.2),inset 0 -1.5px 1px rgba(255,255,255,.05),inset 1.5px 0 1px rgba(255,255,255,.08),inset -1.5px 0 1px rgba(255,255,255,.05),0 10px 32px rgba(0,0,0,.5);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+.glass::before{background:linear-gradient(125deg,rgba(255,255,255,.14) 0,rgba(255,255,255,0) 22%,rgba(255,255,255,0) 78%,rgba(255,255,255,.07) 100%)}
+.av{background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 1px rgba(255,255,255,.25),0 3px 8px rgba(0,0,0,.4);color:var(--text)}
+.av img{background:#3a3b40}
+.btn{color:#fff;background:linear-gradient(180deg,#7a7c84,#53555c);box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.28)}
+.btn:focus-visible,.tab:focus-visible,.chip:focus-visible,.arrow:focus-visible{outline-color:#d4d6db}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 12px rgba(0,0,0,.35)}
+.pill{background:rgba(255,255,255,.08);color:var(--text)}
+.pill.O{background:#5d5f66;color:#fff;border-color:#5d5f66}
+.pill.DTD{border-color:#9b9ea7}
+.pill.good{background:rgba(255,255,255,.18)}
+.pill.amber{background:rgba(255,255,255,.12)}
+.slot{background:#5d5f66;color:#fff}
+.slot.BE{background:rgba(255,255,255,.1);color:var(--mut)}
+.slot.IR{border-color:#6f727a;color:var(--mut)}
+.arrow{background:rgba(255,255,255,.08);color:var(--text)}
+.chip{background:rgba(255,255,255,.08);color:var(--text)}
+.chip.on{background:#6a6c74;color:#fff;border-color:#8a8c94}
+.bar{background:rgba(255,255,255,.12)}
+.bar>i{background:linear-gradient(90deg,#6a6c74,#a3a5ac)}
+.bar.me>i{background:linear-gradient(90deg,#8a8c94,#d4d6db)}
+.tab.on{background:#6a6c74;color:#fff}
+.warnbox{border-left-color:#9b9ea7;background:rgba(255,255,255,.07)}
+input[type=range]{accent-color:#a3a5ac}
+table.wk td:first-child,table.wk th:first-child{background:#1d1e21}
+table.wk .n{color:#5d5f66}
+.tap:active{background:rgba(255,255,255,.06)}
+#sheet{background:linear-gradient(115deg,#1c1d20 0%,#111214 22%,#191a1d 38%,#27282c 58%,#131416 74%,#222326 100%)}
+.sbox{background:rgba(255,255,255,.08);color:var(--text)}
+.sbox:focus{border-color:#a3a5ac;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="sheet"></div>
+<nav aria-label="Secciones"><div class="glass" id="tabs"></div></nav>
+
+<script src="motor.js?v=cc02bd81" integrity="sha384-mOFAhuD8nYeX/sM7GGLBp9PmfPC0gTyCCShd9Tx39N5PxP3ZFYA0f29JvJZp8rDk"></script>
+<script src="fijo.js?v=9639ad95" integrity="sha384-Y6fiwPLNaBqhbTbAtwmwKOnr4RBckBACh/+hkZUGoPy3wqiVEa3PMrYyQJ8biNir"></script>
+<script src="cripto.js?v=d741460b" integrity="sha384-jVsaL8JNC9aFmAFo6DuNzUei3ifK0QTqSlui0DXupV3L+D11T2FnuVin5VobB0m9"></script>
+<script>
+
+/* ---------- lógica ---------- */
+let S = null;      // los datos llegan cifrados: no hay nada de la liga escrito en este archivo
+const st = {tab:'roster', view:'day', wk:'c', di:0, h:'n', pos:'ALL', hide:false, dtd:0.6, prot:new Set(), protMio:false, ai:'', aiBusy:false, auto:null,refBusy:false,refMsg:'',rmode:'live',hm:'live',hp:'w',hr:0,pick:0,dirty:false,mt:'gold',q:'',rh:'l',ad:null,trm:'w',trf:0,trd:'m',trs:'',trp:'1',tos:'o',toj:{d:'q',f:0,q:[],g:[],m:'w',pf:0},tro:{f:0,g:[],q:[]}};
+/* preferencias (intocables, ofertas, selectores): en memoria. En el dispositivo solo se guardan cifradas y se leen después de entrar */
+const PREF={};let prefCola=Promise.resolve();
+function guardaPref(k,v){PREF[k]=v;const l=LL;if(!l)return;prefCola=prefCola.then(async()=>{const t=await Cripto.cerrarPropio(l,PREF);if(LL===l)localStorage.setItem('fantasy_pref',t)}).catch(()=>{})}
+async function leePref(){
+  let p={};try{const t=localStorage.getItem('fantasy_pref');if(t)p=await Cripto.abrirPropio(LL,t)}catch(_){}      // de otra identidad o dañadas: se empieza sin ellas
+  Object.assign(PREF,p);const h=PREF.hero;
+  if(Array.isArray(PREF.prot)){st.prot=new Set(PREF.prot);st.protMio=true}
+  if(h){if(h.hm==='exp')st.hm='exp';if(h.hp==='d')st.hp='d';if(Number.isInteger(h.hr))st.hr=h.hr}
+}
+
+const WD=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'], MO=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+/* fechas: siempre 'AAAA-MM-DD' (las arma motor.js); aquí solo se escriben bonito */
+const dl=k=>{if(!k)return '–';const [,m,d]=k.split('-').map(Number);return WD[Motor.diaSemana(k)]+' '+d+' '+MO[m-1]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fp=x=>Number.isInteger(x)?String(x):x.toFixed(1);
+const f0=x=>x==null?'–':Math.round(x), f1=x=>x==null?'–':(Math.round(x*10)/10).toFixed(1);
+const ORDER=['PG','SG','SF','PF','C','G','F','UTIL','BE','IR'];
+
+/* ---------- motor único (motor.js) ----------
+   Ninguna pantalla calcula por su cuenta: todas le preguntan a M(). Se rehace solo si cambian los datos, el minuto o el % de "día a día". */
+let _M=null,_Ms=null,_Mt=0,_Md=null,_Mk='';
+function M(){
+  const n=Date.now(),igual=_M&&_Ms===S&&_Md===st.dtd;
+  if(igual&&n>=_Mt&&n-_Mt<1000)return _M;
+  _Mt=n;const r=Motor.reloj(n),k=r.day+' '+r.time;
+  if(igual&&_Mk===k)return _M;
+  _Ms=S;_Md=st.dtd;_Mk=k;return _M=Motor.crear(S,r,{dtd:st.dtd});
+}
+const {SLOTS,isOut,mkP,mkF}=typeof Motor==='undefined'?{}:Motor;      // si no cargó, arranca() lo avisa en vez de dejar la pantalla en blanco
+const todayKey=()=>M().hoy, nowT=()=>M().hora, END=()=>M().END, NS=()=>M().NS, NE=()=>M().NE;
+const days=()=>M().days(), hdays=h=>M().hdays(h), horizon=h=>M().horizon(h), gamesIn=(t,hd)=>M().gamesIn(t,hd), game=(t,d)=>M().game(t,d), started=(d,t)=>M().started(d,t);
+const liveDay=()=>M().liveDay(), dayPts=(t,d,id)=>M().dayPts(t,d,id), gameState=(p,d,g)=>M().gameState(p,d,g), liveProj=(p,a,f,d)=>M().liveProj(p,a,f,d);
+const team=id=>M().team(id), roster=t=>M().roster(t), prob=(p,d)=>M().prob(p,d), val=(p,d)=>M().val(p,d), valIn=(p,hd)=>M().valIn(p,hd), mf=(p,d)=>M().mf(p,d), tmLg=()=>M().tmLg();
+const planDay=(R,d,o)=>M().planDay(R,d,o), fastDay=(R,d)=>M().fastDay(R,d), proy=(t,h)=>M().proy(t,h);
+const autoProt=R=>M().autoProt(R), sinDTD=R=>M().sinDTD(R), swapEval=(R,f,d,hd,bt)=>M().swapEval(R,f,d,hd,bt), labelOf=(f,d)=>M().labelOf(f,d);
+const swapList=(hd,lim)=>M().swapList(hd,lim,st.prot), goldList=()=>M().goldList(st.prot);
+const rng=(a,b)=>{if(!a||!b)return 'sin fechas';const [,m1,d1]=a.split('-').map(Number),[,m2,d2]=b.split('-').map(Number);return m1===m2?d1+'–'+d2+' '+MO[m1-1]:d1+' '+MO[m1-1]+' – '+d2+' '+MO[m2-1]};
+/* movimientos sugeridos: agregar un agente libre y soltar a alguien, sin tocar a los protegidos */
+/* ---------- reglas de cambios ---------- */
+function ini(n){const w=n.replace(/[.'’]/g,'').split(/\s+/);return ((w[0]||'')[0]||'')+((w[w.length-1]||'')[0]||'')}
+function av(p,c){return `<div class="av ${c||''}">${esc(ini(p.n))}${p.id?`<img src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" loading="lazy">`:''}</div>`}
+const hdOf=k=>k==='b'?[...hdays('c'),...hdays('n')]:k==='rc'?hdays('c'):k==='rn'?hdays('n'):k==='rd'?[(radarDay()||{}).day].filter(Boolean):horizon(k);
+function planMoves(h){
+  const hd=horizon(h), R=roster(team(S.me));
+  return {b0:hd.reduce((a,d)=>a+planDay(R,d).tot,0),res:swapList(hd,6),hd};
+}
+function findAny(name){
+  for(const t of S.teams){for(const a of t.r){if(a[0]===name){const p=mkP(a);p.owner=t.id;return p}}}
+  for(const a of S.fa){if(a[0]===name){const p=mkF(a);p.owner=0;return p}}
+  for(const a of (S.fs||[])){if(a[0]===name){const p=mkF(a);p.owner=0;return p}}
+  return null;
+}
+function rankIn(R,p){return R.filter(x=>x.slot!=='IR').sort((a,b)=>b.e-a.e).findIndex(x=>x.n===p.n)+1}
+const swapRow=(o,k)=>`<div class="item tap" data-sw="${esc(o.add.n)}|${esc(o.drop.n)}|${k}">${av(o.add,'sm')}<div class="grow"><div class="nm">Agregar ${esc(o.add.n)} ${o.add.ws==='W'?'<span class="pill">Waivers</span>':''} ${badge(o.add.inj)}</div>
+  <div class="meta">Soltar a ${esc(o.drop.n)} · ${f1(o.add.e)} vs ${f1(o.drop.e)} pts por partido · <span class="pill ${o.label==='Para mucho tiempo'?'good':'amber'}">${o.label}</span></div></div>
+  <div style="text-align:right"><div class="val">+${f0(o.gain)}</div><div class="note">pts</div></div><div class="chev">›</div></div>`;
+
+/* ---------- vistas ---------- */
+const $=s=>document.querySelector(s);
+const badge=i=>i?`<span class="pill ${i}">${i==='O'?'Fuera':i==='DTD'?'Día a día':i}</span>`:'';
+function ageText(){const ms=Date.now()-Date.parse(S.u);const m=Math.round(ms/60000);if(m<2)return 'ahora';if(m<90)return 'hace '+m+' min';const h=Math.round(m/60);if(h<48)return 'hace '+h+' h';return 'hace '+Math.round(h/24)+' días'}
+function tm12(t){const [h,m]=t.split(':').map(Number);return ((h+11)%12+1)+':'+String(m).padStart(2,'0')+(h<12?' am':' pm')}
+
+/* ---------- recuadro de arriba: Live / Esperados · Hoy / Semana · contra quién ---------- */
+const HP_LAB={w:'Semana',d:'Hoy'};
+function heroVal(t,m,p){     // v: número grande (puntos de la semana); have: lo que lleva; add: lo que le falta (solo esperados)
+  if(m==='live')return {v:t.pts,have:t.pts};
+  const Y=proy(t,'c'),add=p==='w'?Y.add:Y.hoy;      // p='d': cómo termina el día; p='w': cómo termina la semana
+  return {v:Y.have+add,have:Y.have,add};
+}
+const hvTxt=(x,m)=>x==null?'–':m==='live'?fp(x):f0(x);
+function heroState(){
+  const m=st.hm==='exp'?'exp':'live',p=st.hp==='d'?'d':'w',me=team(S.me);
+  const all=S.teams.map(t=>({t,...heroVal(t,m,p)}));
+  const mine=all.find(x=>x.t.id===S.me),others=all.filter(x=>x.t.id!==S.me).sort((a,b)=>(b.v==null?-1e9:b.v)-(a.v==null?-1e9:a.v));
+  let opp=st.hr?others.find(x=>x.t.id===st.hr):null;const auto=!opp;
+  if(!opp)opp=others[0];
+  const rank=mine.v==null?null:1+all.filter(x=>x.v!=null&&x.v>mine.v).length;
+  const lab=auto?(opp.v!=null&&mine.v!=null&&opp.v>mine.v?'Líder':'Segundo lugar'):'Contra';
+  return {m,p,me,mine,opp,others,all,rank,lab,auto};
+}
+const optHtml=o=>o.map(([v,l,sel])=>`<option value="${v}"${sel?' selected':''}>${esc(l)}</option>`).join('');
+function heroOpts(H){      // opciones de los selectores nativos del teléfono
+  const p=[['d','Hoy · cómo termina el día'],['w','Semana · cómo termina la semana']].map(([k,l])=>[k,l,H.p===k]);
+  const top=H.others[0];
+  const r=[['0','Automático · '+hvTxt(top.v,H.m),H.auto]].concat(H.others.map(x=>[String(x.t.id),tn(x.t)+' · '+hvTxt(x.v,H.m),!H.auto&&H.opp.t.id===x.t.id]));
+  return {p,r};
+}
+function heroParts(){
+  const H=heroState(),{m,p,mine,opp}=H,live=m==='live';
+  const sub=(x)=>{
+    if(live)return x.v==null?'sin datos en vivo':'';
+    const add=x.add||0;
+    return `<span class="tiny">llevas ${f0(x.have||0)} · ${add<0.5?'ya no falta nada':'faltan ≈'+f0(add)}</span>`;
+  };
+  const myNote=(H.rank?`${H.rank}.º de ${S.teams.length} ${live?'esta semana':(p==='d'?'al cierre de hoy':'al cierre de la semana')}`:'sin datos en vivo')+(sub(mine)?'<br>'+sub(mine):'');
+  const opNote=esc(tn(opp.t))+(sub(opp)?'<br>'+sub(opp):'');
+  const gap=(mine.v!=null&&opp.v!=null)?mine.v-opp.v:null,g=gap==null?null:Math.round(gap);
+  const gl=live?(g==null||g>=0?'Ventaja':'Diferencia'):(g==null||g>=0?'Ventaja esperada':'Diferencia esperada');
+  const mineH=`<div class="lab">${live?'Tus puntos':(p==='d'?'Esperados hoy':'Esperados semana')}</div><div class="big">${hvTxt(mine.v,m)}</div><div class="note">${myNote}</div>`;
+  const oppH=`<div class="lab">${H.lab} <span class="chv">⌄</span></div><div class="big">${hvTxt(opp.v,m)}</div><div class="note">${opNote}</div>`;
+  const gapH=`<span class="mut">${gl}</span><span class="big" style="font-size:28px">${g==null?'–':(g>=0?'+':'−')+Math.abs(g)}</span>`;
+  const old=(Date.now()-Date.parse(S.u))>2*3600*1000;
+  const note=`Última lectura de ESPN ${ageText()}.${old?' <b style="color:var(--warn)">Desactualizados:</b> el robot no ha corrido.':''}${st.refMsg?' '+esc(st.refMsg):''}${live?'':'<br>Esperado = puntos de la semana que llevas + lo que falta hasta '+(p==='d'?'que termine hoy':'el domingo')+'. Supone que cada quien pone su mejor alineación con los que aún no empiezan, y descuenta la probabilidad de que un jugador no juegue.'}`;
+  return {pos:live?0:1,live,pLab:HP_LAB[H.p],mine:mineH,opp:oppH,gap:gapH,note,opts:heroOpts(H)};
+}
+function heroCard(){
+  const P=heroParts();
+  return `<div class="glass card" id="hero"><div class="htop"><div class="seg" data-p="${P.pos}"><i></i><button data-hm="live" class="${P.pos===0?'on':''}">Live</button><button data-hm="exp" class="${P.pos===1?'on':''}">Esperados</button></div><label class="mbtn" id="hpw"${P.live?' hidden':''}><span id="hplab">${P.pLab}</span><span class="chv">⌄</span><select class="ovl" id="hsp" data-hsel="p" aria-label="Ver hoy o la semana">${optHtml(P.opts.p)}</select></label></div><div class="hero"><div class="stat" id="hmine">${P.mine}</div><div class="stat oppw"><div id="hopp">${P.opp}</div><select class="ovl" id="hsr" data-hsel="r" aria-label="Elegir con quién compararte">${optHtml(P.opts.r)}</select></div><div class="gap" id="hgap">${P.gap}</div></div><div class="note" id="heronote" style="margin-top:8px">${P.note}</div></div>`;
+}
+function syncSel(sel,opts){   // actualiza el selector sin reemplazarlo (si está abierto no se cierra)
+  if(!sel)return;
+  if([...sel.options].map(o=>o.value).join('|')!==opts.map(o=>o[0]).join('|')){sel.innerHTML=optHtml(opts);return}
+  opts.forEach(([v,l],i)=>{if(sel.options[i].textContent!==l)sel.options[i].textContent=l});
+  const on=opts.find(o=>o[2]);if(on&&sel.value!==on[0])sel.value=on[0];
+}
+function updHero(){
+  const h=document.getElementById('hero');if(!h){render();return}
+  const P=heroParts(),q=x=>h.querySelector(x),seg=q('.seg');
+  if(seg){seg.dataset.p=P.pos;seg.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===P.pos))}
+  q('#hpw').hidden=P.live;q('#hplab').textContent=P.pLab;
+  q('#hmine').innerHTML=P.mine;q('#hopp').innerHTML=P.opp;q('#hgap').innerHTML=P.gap;q('#heronote').innerHTML=P.note;
+  syncSel(q('#hsp'),P.opts.p);syncSel(q('#hsr'),P.opts.r);
+}
+const picking=()=>st.pick&&Date.now()-st.pick<60000;   // mientras el selector del teléfono está abierto no se redibuja la pantalla
+function heroSave(){guardaPref('hero',{hm:st.hm,hp:st.hp,hr:st.hr})}
+function heroTap(t){        // devuelve true si el botón era del recuadro de arriba
+  const d=t.dataset;
+  if(d.hm){st.hm=d.hm;heroSave();updHero();return true}
+  return false;
+}
+
+function header(){
+  const me=team(S.me);
+  return `<div class="top"><div><h1>${esc(tn(me))}</h1><div class="sub">${cfg('nombre')?esc(cfg('nombre'))+' · ':''}Semana ${S.mu} (${esc(S.muD)})</div></div>
+   <div class="row" style="gap:8px"><button class="btn ghost" id="refresh" aria-label="Actualizar toda la app">${st.refBusy?'…':'↻'}</button></div></div>
+   ${heroCard()}`;
+}
+
+/* qué cambiar en tu alineación de un día: quién sube, quién pasa de espacio, a quién sentar y por quién */
+function lineupPlan(R,day){
+  const today=day===todayKey(), g=p=>game(p.t,day);
+  const E=M(), val=p=>E.val(p,day), plays=p=>!!g(p)&&E.prob(p,day)>=.5;
+  const lock=p=>!!(today&&g(p)&&started(day,g(p).time));
+  const starters=R.filter(p=>p.slot!=='BE'&&p.slot!=='IR');
+  const curTot=starters.reduce((a,p)=>a+val(p),0);
+  const opt=planDay(R,day,{stay:true}), to=new Map(opt.assign.map(a=>[a.p.n,a.slot]));
+  const occ={},cnt={}; starters.forEach(p=>{occ[p.slot]=(occ[p.slot]||0)+1}); SLOTS.forEach(s=>{cnt[s[0]]=(cnt[s[0]]||0)+1});
+  const empty=[]; for(const k in cnt)for(let i=occ[k]||0;i<cnt[k];i++)empty.push(k);
+  const ups=[],shifts=[],sits=[],frees=[],idle=[];
+  for(const p of R){
+    if(p.slot==='IR')continue;
+    const isS=p.slot!=='BE', t=to.get(p.n);
+    if(!isS){ if(t&&!lock(p))ups.push({p,to:t,v:val(p)}); else if(!t&&plays(p)&&!lock(p))idle.push({p,v:val(p)}); }
+    else if(t&&t!==p.slot)shifts.push({p,from:p.slot,to:t,v:val(p)});
+    else if(!t&&!lock(p))(plays(p)?sits:frees).push({p,v:val(p),from:p.slot});
+  }
+  /* ¿por quién sentar? lo que cuesta sentar a cada titular para poder meter a b */
+  const sitOptions=b=>{
+    const T0=planDay(R,day,{force:new Set([b.n])}).tot, o=[];
+    for(const s of starters){ if(lock(s)||s.n===b.n)continue;
+      const T=planDay(R,day,{force:new Set([b.n]),exclude:new Set([s.n])}).tot;
+      o.push({p:s,loss:Math.max(0,T0-T),v:val(s),plays:plays(s)}); }
+    return o.sort((a,c)=>a.loss-c.loss||a.v-c.v);
+  };
+  const free=SLOTS.length-opt.assign.length;
+  return {curTot,optTot:opt.tot,gain:opt.tot-curTot,opt,to,empty,ups,shifts,sits,frees,idle,free,sitOptions,lock,val,plays};
+}
+
+/* tarjeta "Cambios de alineación": movimientos exactos, a quién sentar y por qué */
+function lineupCard(R,day,P){
+  const when=day===todayKey()?'hoy':'ese día';
+  const info=p=>{const g=game(p.t,day),m=mf(p,day);return esc(g.opp)+' '+tm12(g.time)+(p.mn!=null?' · '+f0(p.mn)+' min':'')+(m>=1.02?' · rival que permite puntos':m<=0.98?' · rival cerrado':'')+(p.inj==='DTD'?' · dudoso':'')};
+  const nm=p=>`<b>${esc(p.n)}</b>`, steps=[];
+  const reused=s=>P.ups.some(u=>u.to===s)||P.shifts.some(h=>h.to===s);
+  for(const x of P.frees)if(reused(x.from))steps.push(`Saca de la alineación a ${nm(x.p)} (${x.p.inj==='O'||x.p.inj==='SUS'||x.p.inj==='IR'?'está fuera':when+' no juega'}) para liberar su espacio ${x.from}.`);
+  for(const x of P.sits)steps.push(`Sienta a ${nm(x.p)} (sale de ${x.from}): sí juega, ≈${f0(x.v)} pts, pero es de los que menos cuesta dejar fuera. <span class="mut">${info(x.p)}</span>`);
+  for(const x of P.shifts)steps.push(`Pasa a ${nm(x.p)} de ${x.from} a ${x.to}: así libera el espacio ${x.from}. <span class="mut">≈${f0(x.v)} pts</span>`);
+  for(const x of [...P.ups].sort((a,b)=>b.v-a.v))steps.push(`Sube a ${nm(x.p)} de la banca a ${x.to}: ≈${f0(x.v)} pts${isOut(x.p)?' <b>solo si ya volvió</b> (hoy está fuera)':''}. <span class="mut">${info(x.p)}</span>`);
+  const moved=steps.length>0&&P.gain>=0.4;
+  let head;
+  if(moved){
+    head=`Con estos cambios pasas de ≈${f0(P.curTot)} a ≈${f0(P.optTot)} pts esperados (+${f0(P.gain)}).`;
+    if(!P.sits.length)head+=P.empty.length?` No hace falta sentar a nadie: tu espacio ${P.empty.join(' y ')} está vacío y se llena moviendo a quien ya tienes.`:` No hace falta sentar a nadie: los lugares los dejan jugadores que ${when} no juegan o están fuera.`;
+  } else head=`Tu alineación actual ya es la mejor que veo para este día: ≈${f0(P.curTot)} pts esperados.`;
+  const minIn=Math.min(...P.opt.assign.map(a=>a.v));
+  const idle=P.idle.map(x=>`<li>${nm(x.p)} se queda en la banca aunque juega (≈${f0(x.v)} pts): los espacios donde puede jugar los ocupan jugadores que rinden más ${when}; el último que entra rinde ≈${f0(minIn)}.</li>`).join('');
+  const lockd=P.opt.assign.filter(a=>a.locked).map(a=>a.p.n);
+  const b=[...P.ups].sort((a,c)=>c.v-a.v)[0];
+  let opts='';
+  if(P.sits.length&&b){
+    const o=P.sitOptions(b.p).slice(0,4);
+    opts=`<div class="note" style="margin:12px 0 4px"><b>¿A quién sientas para meter a ${esc(b.p.n)}?</b> Lo que pierdes sentando a cada uno, con tus posiciones en cuenta:</div>`+o.map((x,i)=>`<div class="item"><div class="grow"><div class="nm">${esc(x.p.n)} ${i===0?'<span class="pill good">Mejor opción</span>':''}</div><div class="meta">${x.plays?'juega · '+info(x.p):when+' no juega'}</div></div><div class="val">${x.loss<0.05?'sin costo':'−'+f1(x.loss)}</div></div>`).join('');
+  }
+  const emptyNote=P.free>0?`<div class="note" style="margin-top:8px">Te quedan ${P.free} ${P.free===1?'espacio':'espacios'} sin jugador que juegue ${when}. Mira qué agentes juegan ese día y si conviene llenarlos: depende de a quién tendrías que soltar.</div><div style="margin-top:8px"><button class="chip" data-goad="${day}">Ver agentes de ese día</button></div>`:'';
+  return `<div class="glass card"><h3>Cambios de alineación</h3>
+    <div class="note" style="margin:6px 0 4px">${head}</div>
+    ${moved?`<ol class="why">${steps.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}
+    ${idle?`<ul class="why">${idle}</ul>`:''}${opts}${emptyNote}
+    ${lockd.length?`<div class="note" style="margin-top:8px">Ya empezaron y no se pueden mover: ${lockd.map(esc).join(', ')}.</div>`:''}
+    <div class="note" style="margin-top:8px">Cuenta partidos, posición y probabilidad de jugar${tmLg()?', y un ajuste chico por rival (máx. 4%)':'. Todavía no tengo datos de los rivales, así que no los cuento'}. Mover la alineación no gasta tus 7 movimientos.</div></div>`;
+}
+
+/* ---------- agentes libres por día: huecos de tu alineación, quién los llena y a quién soltar ---------- */
+let _fp=null,_fpS=null;
+function faPool(){          // los 45 de arriba y el resto de los libres, sin repetir
+  if(_fp&&_fpS===S)return _fp;
+  const seen=new Set(),out=[];
+  for(const a of [...S.fa,...(S.fs||[])]){if(seen.has(a[0]))continue;seen.add(a[0]);const p=mkF(a);p.owner=0;out.push(p)}
+  _fp=out;_fpS=S;return out;
+}
+const dsh=k=>WD[Motor.diaSemana(k)]+' '+Number(k.slice(8));
+const dayName=k=>k===todayKey()?'Hoy':dsh(k);
+const MOVES=7, MINNET=6;      // movimientos por semana · lo mínimo que debe dejar un movimiento para valer la pena
+const movesLeft=()=>Math.max(0,MOVES-(team(S.me).acq||0));
+function faGame(f,day){        // el partido con el que un agente libre te sirve ese día (si ya empezó o sigue en waivers, no te sirve)
+  const g=game(f.t,day); if(!g||started(day,g.time))return null;
+  if(f.ws==='W'&&day<NS())return null;
+  return isOut(f)?null:g;
+}
+function dayFill(R,day){       // cuántos de tus 10 espacios quedan con jugador ese día, cuáles faltan y cuántos juegan pero no caben
+  const E=M(), P=planDay(R,day), used={}; P.assign.forEach(a=>{if(E.prob(a.p,day)>=.5)used[a.slot]=(used[a.slot]||0)+1});
+  const seen={},empty=[]; SLOTS.forEach(([n])=>{seen[n]=(seen[n]||0)+1;if(seen[n]>(used[n]||0))empty.push(n)});
+  return {day,nba:(S.sched[day]||[]).length,filled:P.firmes,tot:P.tot,empty,surplus:Math.max(0,P.cands-P.assign.length)};
+}
+/* agregar a f y soltar a d (o a nadie si tienes lugar libre): lo que cambia ese día y en total */
+function evalPair(R,f,d,D,hd,bt){
+  const ev=swapEval(R,f,d,hd,bt), rows=ev.rows.filter(r=>game(f.t,r.day)||(d&&game(d.t,r.day))), hoyR=rows.find(r=>r.day===D);
+  return {f,d,gD:hoyR?hoyR.diff:0,net:ev.gain,rows,starts:ev.starts,fe:f.e};
+}
+/* sueltables (ni protegidos ni IR) de menor a mayor costo: cuánto pierdes en el periodo si los sueltas sin meter a nadie */
+function dropOrder(R,AP,keep,ctx){
+  if(ctx.loss)return ctx.loss;
+  const ds=R.filter(p=>p.slot!=='IR'&&!st.prot.has(p.n)&&!AP.has(p.n)&&!keep.has(p.n)), hd=ctx.hd;
+  ctx.loss=ds.map(d=>{let l=0;const R1=R.filter(x=>x.n!==d.n);
+    for(const day of hd){if(!game(d.t,day))continue;if(ctx.bt[day]==null)ctx.bt[day]=planDay(R,day).tot;l+=ctx.bt[day]-planDay(R1,day).tot}
+    return {d,loss:l}}).sort((x,y)=>x.loss-y.loss);
+  return ctx.loss;
+}
+/* para cada agente, a quién soltarías: primero el mejor jugador sacrificable (rinde menos que lo que hay libre);
+   si no hay ninguno, el menos malo de los no protegidos, marcado sac:false solo para explicar por qué no conviene.
+   Solo prueba a los que menos cuesta soltar (y a los sacrificables más baratos) para no gastar de más. */
+function addEvals(R,D,fas,AP,keep,ctx){
+  const repl=replLevel(), open=R.filter(p=>p.slot!=='IR').length<13, hd=ctx.hd;
+  const better=(x,y)=>!x||y.net>x.net+0.05||(Math.abs(y.net-x.net)<=0.05&&y.d&&x.d&&y.d.e<x.d.e);
+  return fas.map(f=>{
+    const fe=f.e;
+    if(open){const c=evalPair(R,f,null,D,hd,ctx.bt);c.sac=true;return c}
+    let order=dropOrder(R,AP,keep,ctx);
+    if(!ctx.sd)ctx.sd=new Map();
+    if(!ctx.sd.has(D)){const b=planDay(R,D);ctx.sd.set(D,{empt:b.assign.length<SLOTS.length,st:new Set(b.assign.map(a=>a.p.n))})}
+    const sD=ctx.sd.get(D);       // si ese día te faltan jugadores, llenar el hueco es traer a alguien sin soltar a quien juega ese día
+    if(sD.empt){const o2=order.filter(x=>!sD.st.has(x.d.n)); if(o2.length)order=o2}
+    const isS=d=>d.e<repl||d.e<=fe+1;
+    const tryD=[...order.slice(0,3),...order.slice(3).filter(x=>isS(x.d)).slice(0,2)].map(x=>x.d);
+    let bs=null,ba=null;
+    for(const d of tryD){
+      const c=evalPair(R,f,d,D,hd,ctx.bt); c.sac=isS(d);
+      if(c.sac&&better(bs,c))bs=c; if(better(ba,c))ba=c;
+    }
+    return bs||ba||{f,d:null,none:true,fe};
+  });
+}
+/* todo lo que depende de tu roster, tus protegidos, el % de día a día y la hora: se recalcula solo cuando algo de eso cambia */
+let _ep=null,_epK='',_epS=null;
+function epoch(){
+  const key=[st.dtd,[...st.prot].sort().join(','),todayKey(),nowT()].join('|');
+  if(_ep&&_epS===S&&_epK===key)return _ep;
+  const R0=roster(team(S.me));
+  _ep={R0,Rd:sinDTD(R0),hd:hdOf('b'),AP:autoProt(R0),bt:{},loss:null,ev:new Map(),plans:new Map()};
+  _epK=key;_epS=S;return _ep;
+}
+const MAXC=16;
+function dayCands(D,filtered){
+  return faPool().filter(f=>f.gp>=5&&faGame(f,D)&&(!filtered||((st.pos==='ALL'||f.pos.split('/').includes(st.pos))&&(!st.hide||!f.inj))))
+    .sort((a,b)=>val(b,D)-val(a,D)).slice(0,MAXC);
+}
+function dayEvals(D,fas){            // evaluación (con caché) de agentes concretos para el día D sobre tu roster de hoy
+  const E=epoch(); let M=E.ev.get(D); if(!M){M=new Map();E.ev.set(D,M)}
+  const miss=fas.filter(f=>!M.has(f.n));
+  if(miss.length)addEvals(E.Rd,D,miss,E.AP,new Set(),E).forEach(c=>M.set(c.f.n,c));
+  return fas.map(f=>M.get(f.n));
+}
+const evRank=e=>e.none?2:(e.sac&&e.net>=MINNET)?0:1;
+const evSort=(a,b)=>evRank(a)-evRank(b)||(a.none?b.fe-a.fe:b.net-a.net);
+const dayReady=D=>epoch().plans.has(D);
+function dayAnalysis(D){             // el plan del día no depende de los filtros de pantalla
+  const E=epoch(); if(E.plans.has(D))return E.plans.get(D);
+  const R0=E.R0, cap=Math.min(3,movesLeft()), fill=dayFill(R0,D), T=D===todayKey();
+  const late=!(S.sched[D]||[]).some(g=>!started(D,g.split(' ')[1]));
+  const evals=late?[]:dayEvals(D,dayCands(D,false)).slice().sort(evSort);
+  let R=E.Rd,keep=new Set(),steps=[];
+  const pool=evals.filter(e=>!e.none&&e.sac&&e.net>=MINNET);
+  let cur=pool[0];
+  for(let k=0;k<cap;k++){
+    if(!cur||cur.net<MINNET)break;
+    steps.push(cur);
+    R=R.filter(x=>!cur.d||x.n!==cur.d.n).concat([{...cur.f,slot:'BE',from:cur.f.ws==='W'?NS():null}]);
+    keep.add(cur.f.n);
+    if(k+1>=cap)break;
+    const rest=evals.filter(e=>!e.none&&e.sac&&!steps.some(s=>s.f.n===e.f.n)).slice(0,8).map(e=>e.f);
+    cur=addEvals(R,D,rest,E.AP,keep,{hd:E.hd,bt:{},loss:null}).filter(e=>!e.none&&e.sac&&e.net>=MINNET).sort((a,b)=>b.net-a.net)[0];
+  }
+  const after=fill.tot+(steps.length?planDay(R,D).tot-planDay(E.Rd,D).tot:0);
+  const lg=S.teams.filter(t=>t.id!==S.me).map(t=>({t,n:dayFill(roster(t),D).filled}));
+  const dr=R0.filter(x=>x.slot!=='IR'&&!st.prot.has(x.n)&&!E.AP.has(x.n)), cheap=dr.length?Math.min(...dr.map(x=>x.e)):null;
+  const A={D,T,fill,late,cap,evals,steps,after,cheap,lg,net:steps.reduce((a,s)=>a+s.net,0),left:movesLeft()};
+  E.plans.set(D,A);return A;
+}
+function dayList(D){
+  const A=dayAnalysis(D); if(A.late)return [];
+  return dayEvals(D,dayCands(D,true)).slice().sort(evSort);
+}
+
+/* tarjeta del día: cuántos espacios llenas y si conviene llenar los que faltan */
+const slotList=a=>{const c={};a.forEach(x=>{c[x]=(c[x]||0)+1});return Object.keys(c).map(k=>c[k]>1?k+' ×'+c[k]:k).join(', ')};
+function dayCard(D,A){
+  const F=A.fill, T=A.T, lab=T?'hoy':'el '+dsh(D), H=T?'Hoy':dl(D), W=T?'hoy':'ese día';
+  if(!F.nba)return `<div class="glass card"><h3>${esc(H)}</h3><div class="note" style="margin-top:6px">Ese día no hay partidos de la NBA: nadie suma, ni tú ni los demás de la liga. No hay nada que hacer.</div></div>`;
+  const nm=p=>`<b>${esc(p.n)}</b>`, sg=x=>(x>=0?'+':'−')+f0(Math.abs(x));
+  const hero=`<div class="hero" style="margin-top:10px"><div class="stat"><div class="lab">Espacios con jugador</div><div class="big">${F.filled}<span class="mut" style="font-size:18px"> de 10</span></div><div class="note">${F.empty.length?'faltan '+slotList(F.empty):'completo'}</div></div><div class="stat"><div class="lab">Esperado ${W}</div><div class="big">≈${f0(F.tot)}</div><div class="note">pts${F.surplus?' · sobran '+F.surplus+' sentados':''}</div></div></div>`;
+  let v='';
+  if(A.late)v=`<div class="note" style="margin-top:10px">Ya empezaron todos los partidos de hoy: ya no puedes agregar a nadie para hoy.</div>`;
+  else if(!A.cap)v=`<div class="note" style="margin-top:10px">Ya usaste tus ${MOVES} movimientos de la semana, así que no puedes agregar a nadie.</div>`;
+  else if(A.steps.length){
+    v=`<div class="verdict"><b>Sí hay una jugada que vale la pena${A.steps.length>1?' ('+A.steps.length+' cambios)':''}.</b></div><ol class="why">${A.steps.map(s=>`<li>Agrega a ${nm(s.f)} (${s.f.pos} · ${esc(game(s.f.t,D).opp)} ${tm12(game(s.f.t,D).time)}) ${s.d?`y suelta a ${nm(s.d)}`:'(tienes lugar libre)'}: <b>${sg(s.gD)}</b> ${lab}, neto <b>${sg(s.net)}</b> en 2 semanas. <span class="mut">${s.starts>=2?'Te sirve '+s.starts+' días.':'Solo te sirve ese día.'}</span></li>`).join('')}</ol>
+      <div class="note">Así ${W} pasas de ≈${f0(F.tot)} a ≈${f0(A.after)} pts y gastas ${A.steps.length} de los ${A.left} movimientos que te quedan.</div>`;
+  } else {
+    const ok=A.evals.filter(e=>!e.none), top=ok[0], ts=ok.find(e=>e.sac), so=ok.find(e=>!e.sac&&e.d&&e.net>=MINNET&&(e.d.e-e.fe)<=3);
+    const pair=e=>`${nm(e.f)}${e.d?` por ${nm(e.d)}`:''}`, bul=[];
+    if(!top){
+      v=`<div class="verdict"><b>${A.evals.length?'No tienes a quién soltar.':'No hay a quién agregar.'}</b></div><div class="note">${A.evals.length?'Todos tus jugadores están protegidos.':'No hay agentes libres que valgan la pena para ese día.'}</div>`;
+    } else {
+      const bestF=Math.max(...ok.map(e=>e.fe)), cheap=A.cheap;
+      v=`<div class="verdict"><b>${so?'Hay una opción, pero pierdes un poco de calidad.':ts?'No veo una jugada que valga el movimiento.':`No conviene llenar ${W} soltando a alguien bueno.`}</b></div>`;
+      if(!ts)bul.push(`Los agentes que juegan ${W} rinden menos por partido (el mejor ≈${f0(bestF)}) que cualquiera de tus jugadores sueltables (el más flojo ≈${f0(cheap)}), y lo que sueltas no lo recuperas.`);
+      else{const rest=ts.net-ts.gD;bul.push(`Lo mejor soltando a alguien sacrificable es ${pair(ts)}: ${sg(ts.gD)} ${lab}, pero solo ${sg(ts.net)} en 2 semanas${rest<-1?` porque soltar a ${esc(ts.d.n)} te cuesta ≈${f0(-rest)} después`:''}.`)}
+      if(so)bul.push(`Una opción si aceptas perder un poco de calidad: ${pair(so)}. ${sg(so.gD)} ${lab} y ${sg(so.net)} en 2 semanas, pero ${esc(so.d.n)} rinde ${f1(so.d.e-so.fe)} más por partido.`);
+      else if(top.net>=MINNET&&!top.sac){const rest=top.net-top.gD;bul.push(`El que más sube tu total es ${pair(top)}: ${sg(top.gD)} ${lab}${rest<-1?`, pero solo ${sg(top.net)} en 2 semanas porque soltar a ${esc(top.d.n)} te cuesta ≈${f0(-rest)} después`:` y ${sg(top.net)} en 2 semanas`}. Aun así ${esc(top.d.n)} rinde ${f1(top.d.e-top.fe)} más por partido: ganas poco a cambio de perder calidad que no recuperas.`)}
+    }
+    if(bul.length)v+=`<ul class="why">${bul.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  }
+  let lg='';
+  if(!A.late&&A.lg&&A.lg.length){
+    const av_=A.lg.reduce((a,x)=>a+x.n,0)/A.lg.length;
+    lg=`<div class="note" style="margin-top:10px"><b>Tu liga ${W}:</b> tú llenas ${F.filled} de 10; ${A.lg.map(x=>tn(x.t)+' '+x.n).join(', ')}. ${F.filled<av_-0.5?'Vas abajo del promedio.':F.filled>av_+0.5?'Vas arriba del promedio.':'Estás en el promedio.'}${F.nba<=4?` Solo hay ${F.nba} ${F.nba===1?'partido':'partidos'} en toda la NBA: es un día flojo para todos.`:''}</div>`;
+  }
+  return `<div class="glass card"><h3>${esc(H)} · tu alineación</h3>${hero}${v}${lg}<div class="note" style="margin-top:10px">Lo que sueltas no lo recuperas: pasa a waivers 1 día y un compañero de la liga lo puede agarrar.</div></div>`;
+}
+function faDayRow(e,D){
+  const f=e.f, g=game(f.t,D), T=D===todayKey(), m=mf(f,D), W=T?'hoy':'ese día';
+  const rv=m>=1.02?' · rival que permite puntos':m<=0.98?' · rival cerrado':'';
+  const meta=`${f.t} · ${f.pos} · ${esc(g.opp)} ${tm12(g.time)} · ${f.mn!=null?f0(f.mn)+' min':'– min'} · prom ${f1(f.s)}${rv}`;
+  if(e.none)return `<div class="item tap" data-pl="${esc(f.n)}">${av(f,'sm')}<div class="grow"><div class="nm">${esc(f.n)} ${badge(f.inj)}</div><div class="meta">${meta}</div><div class="meta"><span class="pill">Sin a quién soltar</span></div></div><div style="text-align:right;min-width:52px"><div class="val" style="color:var(--amber)">${f0(e.fe*m)}</div><div class="note">pts ${W}</div></div></div>`;
+  const ok=e.sac&&e.net>=MINNET, sg=x=>(x>=0?'+':'−')+f0(Math.abs(x));
+  const pill=ok?'<span class="pill good">Vale el movimiento</span>':e.sac?'<span class="pill amber">No compensa</span>':'<span class="pill amber">Sueltas a alguien mejor</span>';
+  const gp=e.d&&!e.sac?` (rinde ${f1(Math.max(0,e.d.e-e.fe))} más)`:'';
+  return `<div class="item tap" data-ds="${esc(f.n)}|${e.d?esc(e.d.n):''}|${D}">${av(f,'sm')}<div class="grow"><div class="nm">${esc(f.n)} ${badge(f.inj)}</div><div class="meta">${meta}</div>
+    <div class="meta">${e.d?'Suelta a '+esc(e.d.n)+gp:'Tienes lugar libre'} · ${e.starts>=2?'te sirve '+e.starts+' días':'solo ese día'}</div><div style="margin-top:4px">${pill}</div></div>
+    <div style="text-align:right;min-width:60px"><div class="val" style="color:var(--amber)">${sg(e.gD)}</div><div class="note">${T?'hoy':'ese día'}</div><div class="note" style="margin-top:4px">neto ${sg(e.net)}</div></div><div class="chev">›</div></div>`;
+}
+/* hoja del cambio para un día: por qué, y día por día */
+function daySheet(a,dn,D){
+  const f=findAny(a), p=dn?findAny(dn):null; if(!f)return '<div class="mut">No encontré este cambio.</div>';
+  const R0=roster(team(S.me)), Rd=sinDTD(R0), hd=hdOf('b'), repl=replLevel(), c=evalPair(Rd,f,p,D,hd,{}), F=dayFill(R0,D), g=game(f.t,D), T=D===todayKey();
+  const lab=T?'hoy':dl(D), sg=x=>(x>=0?'+':'−')+f0(Math.abs(x)), m=g?mf(f,D):1, bul=[];
+  const PA=planDay(Rd,D), PB=planDay(swapEval(Rd,f,p,[]).R,D);
+  const dv=p?((PA.assign.find(x=>x.p.n===p.n)||{v:0}).v):0, fv=(PB.assign.find(x=>x.p.n===f.n)||{v:0}).v, W=T?'hoy':'ese día';
+  if(g)bul.push(`${esc(f.n)} juega ${esc(g.opp)} ${tm12(g.time)} y rinde ≈${f1(c.fe)} pts por partido${f.mn!=null?` (${f0(f.mn)} min)`:''}${m>=1.02?'; su rival permite puntos':m<=0.98?'; su rival cierra bien':''}.`);
+  if(p&&dv>0.5)bul.push(`${esc(p.n)} es de los pocos tuyos que juegan ${W}: si lo sueltas pierdes ≈${f0(dv)} pts de ese día y ${esc(f.n)} aporta ≈${f0(fv)} (${sg(c.gD)}).`);
+  else{
+    bul.push(F.empty.length?`${T?'Hoy':'Ese día'} te faltan ${F.empty.length} espacios con jugador (${F.empty.join(', ')}); ${esc(f.n)} ocupa uno y suma ≈${f0(fv)} pts.`:`${T?'Hoy':'Ese día'} ya tienes los 10 espacios con jugador, así que ${esc(f.n)} solo suma si rinde más que quien sale de tu alineación (${sg(c.gD)}).`);
+    if(p)bul.push(game(p.t,D)?`${esc(p.n)} juega ${W} pero no entraba en tu alineación, así que soltarlo no te quita nada ese día.`:`${esc(p.n)} no juega ${W}, así que soltarlo no te quita nada ese día.`);
+  }
+  if(p){
+    const rest=c.net-c.gD;
+    bul.push(rest>=-0.5?`Los demás días no pierdes nada${rest>0.5?`: ganas ${sg(rest)} porque ${esc(f.n)} también te sirve ${c.starts>=2?'otros días':'ahí'}`:''}.`:`Los demás días pierdes ≈${f0(-rest)} pts, porque ${esc(p.n)} te servía en otros partidos y ya no lo tienes.`);
+    const gapq=p.e-c.fe;
+    bul.push(p.e<repl?`${esc(p.n)} es sacrificable: rinde ${f1(p.e)} por partido y ya hay agentes libres de ≈${f0(repl)}.`:gapq<=1?`${esc(p.n)} rinde ${f1(p.e)} por partido, casi lo mismo que ${esc(f.n)} (${f1(c.fe)}): no pierdes calidad al soltarlo.`:`Ojo: ${esc(p.n)} rinde ${f1(p.e)} por partido, ${f1(gapq)} más que ${esc(f.n)} (${f1(c.fe)}), y más que lo que hay libre (≈${f0(repl)}). Es perder calidad que no recuperas.`);
+    bul.push('Lo que sueltas no lo recuperas: pasa a waivers con 1 día de espera y un compañero de la liga lo puede agarrar.');
+  }
+  bul.push(c.starts>=2?`Te sirve ${c.starts} días con tu mejor alineación.`:`Solo entraría de titular ${c.starts===1?'ese día':'ningún día'}: es una jugada de una noche.`);
+  const left=movesLeft();
+  bul.push(`Gasta 1 de tus movimientos: te quedan ${left} de ${MOVES} esta semana.`);
+  if(c.net<MINNET)bul.push(`El neto es bajo (${sg(c.net)}): no compensa gastar el movimiento ni perder a ${p?esc(p.n):'ese lugar'}.`);
+  if(f.inj==='DTD')bul.push(`${esc(f.n)} está en día a día: cuento ${Math.round(st.dtd*100)}% de que juegue su próximo partido, y más en los siguientes.`);
+  const rows=c.rows.map(r=>`<tr><td style="text-align:left">${dl(r.day)}</td><td>≈${f0(r.a)}</td><td>≈${f0(r.b)}</td><td class="y">${sg(r.diff)}</td></tr>`).join('');
+  return `<div class="glass card"><h3>Cambio para ${esc(lab)}</h3><div class="row" style="gap:10px;margin-top:10px">${av(f)}<div class="grow"><div class="note">Agregar</div><div class="nm" style="font-size:17px">${esc(f.n)}</div><div class="meta">${f.t} · ${esc(f.pos)} ${badge(f.inj)}</div></div></div>
+    ${p?`<div class="row" style="gap:10px;margin-top:12px">${av(p)}<div class="grow"><div class="note">Soltar</div><div class="nm" style="font-size:17px">${esc(p.n)}</div><div class="meta">${p.t} · ${esc(p.pos)} ${badge(p.inj)}</div></div></div>`:''}
+    <div class="hero" style="margin-top:14px"><div class="stat"><div class="lab">${esc(T?'Hoy':dsh(D))}</div><div class="big">${sg(c.gD)}</div><div class="note">pts ese día</div></div><div class="stat"><div class="lab">Neto</div><div class="big">${sg(c.net)}</div><div class="note">pts en 2 semanas</div></div></div></div>
+    <div class="glass card"><h3>Por qué</h3><ul class="why">${bul.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div class="glass card"><h3>Día por día</h3><div class="note" style="margin:6px 0 8px">Puntos esperados de tu mejor alineación, sin el cambio y con el cambio. Solo los días en que juega alguno de los dos.</div><div class="scroll"><table class="wk"><tr><th style="text-align:left">Día</th><th>Sin</th><th>Con</th><th>Dif.</th></tr>${rows}</table></div></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="chip" data-pl="${esc(f.n)}">Ver a ${esc(f.n)}</button>${p?`<button class="chip" data-pl="${esc(p.n)}">Ver a ${esc(p.n)}</button>`:''}</div>`;
+}
+/* huecos de la semana: por día, cuántos de tus 10 espacios llenas, cuántos faltan y cuántos sobran */
+function gapCard(R){
+  const hdC=hdays('c'), hdN=hdays('n'), fills={}, TD=todayKey();
+  [...hdC,...hdN].forEach(d=>{fills[d]=dayFill(R,d)});
+  const over=d=>d===TD&&!(S.sched[d]||[]).some(g=>!started(d,g.split(' ')[1]));      // hoy, cuando ya empezaron todos los partidos
+  const row=d=>{const F=fills[d];
+    const a=!F.nba?'<span class="mut">sin partidos</span>':over(d)?'<span class="mut">ya empezaron</span>':[F.empty.length?`<b style="color:var(--amber)">faltan ${F.empty.length}</b>`:'<span class="mut">completo</span>',F.surplus?`<span class="mut">sobran ${F.surplus}</span>`:''].filter(Boolean).join(' · ');
+    return `<div class="row tap" data-goad="${d}" style="padding:6px 0"><div style="width:62px" class="note">${esc(dayName(d))}</div><div class="grow"><div class="bar ${F.filled<10?'':'me'}"><i style="width:${Math.max(3,F.filled*10)}%"></i></div></div><div class="num" style="width:44px;text-align:right"><b>${F.nba?F.filled:'–'}</b>/10</div><div style="width:104px;text-align:right"><div class="note">${a}</div>${F.nba?`<div class="note mut">${F.nba} ${F.nba===1?'partido':'partidos'} NBA</div>`:''}</div></div>`};
+  const live=[...hdC,...hdN].filter(d=>fills[d].nba&&!over(d)), big=live.filter(d=>fills[d].nba>=5&&fills[d].empty.length>=2);
+  const sob=live.reduce((a,d)=>a+fills[d].surplus,0), thin=live.filter(d=>fills[d].nba<5&&fills[d].empty.length>=2);
+  const worst=big.slice().sort((a,b)=>fills[b].empty.length-fills[a].empty.length||(a<b?-1:1)).slice(0,3);
+  let sum='';
+  if(worst.length)sum+=`Los días con más huecos y con partidos suficientes: ${worst.map(d=>`<b>${esc(dayName(d).toLowerCase())}</b> (faltan ${fills[d].empty.length})`).join(', ')}. Ahí un agente te suma más. `;
+  if(thin.length)sum+=`En los días con pocos partidos en la NBA (${thin.slice(0,3).map(d=>esc(dayName(d).toLowerCase())+' '+fills[d].nba).join(', ')}) te quedas corto tú y todos los demás. `;
+  sum+=sob>0?`Te sobran ${sob} ${sob===1?'jugador sentado que sí juega':'jugadores sentados que sí juegan'}: ahí puedes soltar a alguien sin perder puntos.`:'No te sobra nadie sentado: no hay jugadores de más en tu roster.';
+  return `<div class="glass card"><h3>Huecos de la semana</h3>
+    <div class="note" style="margin:6px 0 8px">Cada día tienes 10 espacios. Se pierden puntos de dos formas: espacios vacíos (nadie que juegue) y jugadores que sí juegan pero no caben. Lo ideal es 10 que jueguen cada día. Toca un día para ver los agentes que juegan ese día.</div>
+    ${hdC.map(row).join('')}
+    <details style="margin-top:6px"><summary class="note" style="cursor:pointer">Semana siguiente</summary>${hdN.map(row).join('')}</details>
+    <div class="note" style="margin-top:8px">${sum}</div></div>`;
+}
+
+function dayView(){
+  const D=days(), day=D[st.di], me=team(S.me), R=roster(me);
+  const P=day>=todayKey()?lineupPlan(R,day):null;
+  const cur=R.filter(p=>p.slot!=='BE'&&p.slot!=='IR');
+  let curTot=0,curN=0; for(const p of cur){ if(game(p.t,day)){curTot+=val(p,day);curN++;} }
+  const real=[...R].sort((a,b)=>ORDER.indexOf(a.slot)-ORDER.indexOf(b.slot));
+  const all=[...real,...(P?P.empty.map(k=>({empty:true,slot:k})):[])].sort((a,b)=>ORDER.indexOf(a.slot)-ORDER.indexOf(b.slot));
+  const rows=all.map(p=>{
+    if(p.empty){
+      const who=P?[...P.ups,...P.shifts].filter(x=>x.to===p.slot).map(x=>x.p.n):[];
+      return `<div class="item dim"><div class="slot ${p.slot}">${p.slot}</div><div class="av sm">–</div><div class="grow"><div class="nm">Espacio vacío</div>
+      <div class="meta">${who.length?'Lo cubre '+esc(who[0])+' en el plan de abajo':'Nadie de tu roster puede ocuparlo hoy'}</div></div><div class="val"><span class="mut">–</span></div></div>`;
+    }
+    const g=game(p.t,day), lock=g&&started(day,g.time);
+    let tag='';
+    if(P&&!lock){
+      const up=P.ups.find(x=>x.p.n===p.n), sh=P.shifts.find(x=>x.p.n===p.n);
+      if(up) tag=`<span class="pill good">Sube a ${up.to}</span>`;
+      else if(sh) tag=`<span class="pill">Pasa a ${sh.to}</span>`;
+      else if(P.sits.some(x=>x.p.n===p.n)) tag='<span class="pill amber">Siéntalo</span>';
+      else if(P.idle.some(x=>x.p.n===p.n)) tag='<span class="pill amber">No cabe hoy</span>';
+    }
+    const q=gameState(p,day,g), act=dayPts(me,day,p.id), none='<span class="mut">–</span>';
+    let vh;
+    if(q.s==='none') vh=none;
+    else if(st.rmode==='live') vh=(act!=null&&(q.s==='in'||q.s==='post'))?fp(act):none;
+    else if(q.s==='post') vh=act!=null?fp(act):none;
+    else if(q.s==='in'&&act!=null) vh='≈'+f0(liveProj(p,act,q.f,day))+`<div class="sub">lleva ${fp(act)}</div>`;
+    else vh='≈'+f0(val(p,day));
+    let est=lock?' · ya empezó':'';
+    if(q.gs&&q.s==='in') est=' · '+(q.gs.p>4?'OT':'Q'+q.gs.p)+' '+esc(q.gs.c);
+    else if(q.gs&&q.s==='post') est=' · final';
+    else if(q.gs&&q.s==='pre') est='';
+    return `<div class="item tap" data-pl="${esc(p.n)}"><div class="slot ${p.slot}">${p.slot}</div>${av(p)}<div class="grow"><div class="nm">${esc(p.n)} ${badge(p.inj)}</div>
+      <div class="meta">${p.t} · ${p.pos} · ${g?esc(g.opp)+' '+tm12(g.time)+est:'sin partido'} ${tag}</div></div>
+      <div class="val">${vh}</div></div>`}).join('');
+  const sw=P?(P.gain>=0.4?`<div class="note" style="margin-top:8px">Con la mejor alineación esperas ≈${f0(P.optTot)} pts (+${f0(P.gain)} contra la actual). Los cambios están abajo.</div>`:`<div class="note" style="margin-top:8px">Tu alineación actual ya es la mejor que veo para este día: ≈${f0(P.curTot)} pts esperados con ${curN} titulares jugando.</div>`):`<div class="note" style="margin-top:8px">Día ya jugado.</div>`;
+  return `<div class="glass card"><div class="dayhead"><button class="arrow" id="prev" aria-label="Día anterior" ${st.di===0?'disabled':''}>‹</button>
+    <div style="text-align:center"><h2>${dl(day)}</h2><div class="note">${(S.sched[day]||[]).length} partidos NBA${day===todayKey()?' · hoy':''}</div></div>
+    <button class="arrow" id="next" aria-label="Día siguiente" ${st.di===D.length-1?'disabled':''}>›</button></div>${sw}</div>
+    ${P?lineupCard(R,day,P):''}
+    <div class="glass card"><h3>Roster</h3>
+    <div class="chips" style="margin-top:8px"><button class="chip sm ${st.rmode==='live'?'on':''}" data-rm="live">Live</button><button class="chip sm ${st.rmode==='exp'?'on':''}" data-rm="exp">Puntos esperados</button></div>
+    <div class="note" style="margin-top:6px">${st.rmode==='live'?(team(S.me).pd?'Puntos reales de ESPN de este día. Un guión es que aún no juega (o no tiene partido).':'Aún no llegan los puntos en vivo: el robot los empieza a leer en su próxima vuelta.'):'Lo que se espera que termine cada uno. En partidos en curso se corrige con lo que ya lleva.'}</div>
+    <div style="margin-top:6px">${rows}</div>
+</div>`;
+}
+
+/* nombres e intocables vienen dentro de los datos cifrados */
+const cfg=k=>(S&&S.cfg&&S.cfg[k])||null;
+const tn=t=>(cfg('alias')||{})[t.id]||t.owner||t.name;
+function rosterView(){
+  const tg=`<div class="chips"><button class="chip ${st.view==='day'?'on':''}" data-view="day">Por día</button><button class="chip ${st.view==='week'?'on':''}" data-view="week">Semana completa</button></div>`;
+  return tg+(st.view==='week'?weekView():dayView());
+}
+
+function weekView(){
+  const h=st.wk, hd=hdays(h), me=team(S.me), R=roster(me);
+  const rows=S.teams.map(t=>{const Y=proy(t,h);return {t,e:Y.add,b:Y.have,fin:Y.fin,Y}}).sort((a,b)=>b.fin-a.fin);
+  const mine=rows.find(x=>x.t.id===S.me), rival=rows.filter(x=>x.t.id!==S.me)[0];
+  const need=Math.max(0,rival.fin-mine.b), diff=mine.fin-rival.fin;
+  const playDays=hd.filter(d=>(S.sched[d]||[]).length>0&&!(h==='c'&&d===todayKey()&&false)).length;
+  const pace=playDays?need/playDays:0;
+  const perDay=mine.Y.dias.map((a,i)=>{const b=rival.Y.dias[i];return `<tr><td>${dl(a.day)}</td><td>${(S.sched[a.day]||[]).length}</td><td class="y">${a.n}/10</td><td class="y">≈${f0(a.add)}</td><td>≈${f0(b.add)}</td></tr>`}).join('');
+  const verdict=diff>=0?`Con tu mejor alineación quedas arriba por ≈${f0(diff)} pts. Es un margen chico para una estimación que puede fallar por decenas de puntos.`:`Con tu mejor alineación quedas abajo por ≈${f0(-diff)} pts frente a ${tn(rival.t)}.`;
+  const chipsW=`<div class="chips"><button class="chip ${h==='c'?'on':''}" data-wk="c">Resto de la semana ${S.mu}</button><button class="chip ${h==='n'?'on':''}" data-wk="n">Semana ${S.mu+1} (${rng(NS(),NE())})</button></div>`;
+  const maxFin=Math.max(...rows.map(x=>x.fin));
+  const rank=rows.map(x=>`<div class="row" style="padding:5px 0"><div style="width:64px;font-weight:700">${esc(tn(x.t))}</div><div class="grow"><div class="bar ${x.t.id===S.me?'me':''}"><i style="width:${Math.max(4,x.fin/maxFin*100)}%"></i></div></div><div class="num" style="width:70px;text-align:right"><b>≈${f0(x.fin)}</b></div></div>`).join('');
+  const hr=hd.map(d=>`<th>${dl(d).slice(0,3)}<br>${Number(d.slice(8))}</th>`).join('');
+  const body=[...R].sort((a,b)=>ORDER.indexOf(a.slot)-ORDER.indexOf(b.slot)).map(p=>{
+    let n=0,ex=0;
+    const cells=hd.map(d=>{const g=game(p.t,d);if(!g)return '<td class="n">·</td>';n++;const lk=h==='c'&&d===todayKey()&&started(d,g.time);if(!lk&&p.slot!=='IR')ex+=val(p,d);return `<td class="y ${lk?'lk':''}">${esc(g.opp.replace('vs ',''))}</td>`}).join('');
+    return `<tr><td><b>${esc(p.n.split(' ').slice(-1)[0])}</b> <span class="mut">${p.slot}</span>${p.inj?' '+badge(p.inj):''}</td>${cells}<td class="y">${n}</td><td class="y">${p.slot==='IR'?'–':'≈'+f0(ex)}</td></tr>`}).join('');
+  const core=R.filter(p=>(cfg('core')||[]).includes(p.n)).map(p=>{
+    const op=hdays('n').map(d=>{const g=game(p.t,d);return g?dl(d).slice(0,3)+' '+g.opp:null}).filter(Boolean).join(', ');
+    const tr=(p.l15!=null&&p.s!=null)?p.l15-p.s:null;
+    return `<div class="item"><div class="grow"><div class="nm">${esc(p.n)} ${badge(p.inj)}</div>
+      <div class="meta">Temporada ${f1(p.s)} · últ. 30: ${f1(p.l30)} · últ. 15: ${f1(p.l15)} · últ. 7: ${f1(p.l7)} · proy. ESPN ${f1(p.pr)} · ${f0(p.mn)} min</div>
+      <div class="meta">Semana ${S.mu+1}: ${gamesIn(p.t,hdays('n'))} juegos${op?' ('+esc(op)+')':''}${tr!=null?' · forma reciente '+(tr>=0?'+':'−')+f1(Math.abs(tr))+' vs su promedio':''}</div></div>
+      <div class="val">≈${f0(p.e)}</div></div>`}).join('');
+  return `<div class="glass card"><div style="margin-bottom:12px">${chipsW}</div>
+    <h3>${h==='c'?'Lo que falta de esta semana':'Meta de la semana '+(S.mu+1)}</h3>
+    <div class="hero" style="margin-top:10px">
+      ${h==='c'?`<div class="stat"><div class="lab">Llevas</div><div class="big">${mine.b}</div></div>`:`<div class="stat"><div class="lab">Esperas</div><div class="big">≈${f0(mine.e)}</div></div>`}
+      <div class="stat"><div class="lab">Rival a vencer</div><div class="big">≈${f0(rival.fin)}</div><div class="note">${esc(tn(rival.t))}${h==='c'?' proyectado':''}</div></div>
+      <div class="gap"><span class="mut">${h==='c'?'Te faltan':'Necesitas'}</span><span class="big" style="font-size:28px">≈${f0(need)} pts</span></div>
+      ${h==='c'?`<div class="gap" style="border-top:0;padding-top:0"><span class="mut">Esperas con tu mejor alineación</span><span class="big" style="font-size:28px">≈${f0(mine.e)}</span></div>`:''}
+      <div class="gap" style="border-top:0;padding-top:0"><span class="mut">Ritmo necesario por día con partidos</span><span class="big" style="font-size:28px">≈${f0(pace)}</span></div></div>
+    <div class="warnbox" style="margin-top:10px">${verdict}</div></div>
+    <div class="glass card"><h3>Día por día</h3><div class="note" style="margin:6px 0 8px">Tu mejor alineación contra la de ${esc(tn(rival.t))}, ambas con el roster que cada quien tiene hoy.</div>
+    <div class="scroll"><table class="wk"><tr><th>Día</th><th>NBA</th><th>Espacios</th><th>Tú</th><th>${esc(tn(rival.t))}</th></tr>${perDay}</table></div></div>
+    <div class="glass card"><h3>Proyección de los 6</h3><div class="note" style="margin:6px 0 8px">${h==='c'?'Puntos que llevan más lo que esperan de lo que falta, cada uno con su mejor alineación.':'Lo que se espera de cada equipo en la semana, con su mejor alineación.'}</div>${rank}</div>
+    <div class="glass card"><h3>Tu roster, partido por partido</h3><div class="note" style="margin:6px 0 8px">Rival de cada jugador cada día, partidos y puntos esperados en el periodo.</div>
+    <div class="scroll"><table class="wk"><tr><th>Jugador</th>${hr}<th>PJ</th><th>Pts</th></tr>${body}</table></div></div>
+    <div class="glass card"><h3>Intocables</h3><div class="note" style="margin:6px 0 4px">Los que no se sueltan en toda la temporada. El análisis se limita a su rendimiento y a las próximas dos semanas de calendario.</div>${core}</div>`;
+}
+
+function ligaView(){
+  const sorted=[...S.teams].sort((a,b)=>b.pts-a.pts), max=sorted[0].pts;
+  const rows=sorted.map((t,i)=>{
+    const proj=proy(t,'c').fin, isMe=t.id===S.me;
+    const body=roster(t).sort((a,b)=>ORDER.indexOf(a.slot)-ORDER.indexOf(b.slot)).map(p=>{
+      const sun=game(p.t,END())?1:0, wk=gamesIn(p.t,horizon('n'));
+      return `<div class="item tap" data-pl="${esc(p.n)}" style="padding:6px 0"><div class="slot ${p.slot}">${p.slot}</div>${av(p,'sm')}<div class="grow"><span class="nm">${esc(p.n)}</span> ${badge(p.inj)}<div class="meta">${p.t} · prom ${f1(p.e)} · ${dl(END()).slice(0,3).toLowerCase()} ${sun} · sem. ${S.mu+1}: ${wk} juegos</div></div></div>`}).join('');
+    return `<details class="glass card"${isMe?' open':''}><summary><div class="row"><div class="big" style="font-size:26px;width:22px">${i+1}</div><div class="grow"><div class="nm" style="font-weight:700">${esc(tn(t))}</div>
+      <div class="note">récord ${t.rec} · movimientos ${t.acq}/7</div>
+      <div class="bar ${isMe?'me':''}" style="margin-top:6px"><i style="width:${Math.max(4,t.pts/max*100)}%"></i></div></div>
+      <div style="text-align:right"><div class="big" style="font-size:28px">${t.pts}</div><div class="note">proy. ≈${f0(proj)}</div></div></div></summary>
+      <div style="margin-top:10px">${body}</div></details>`}).join('');
+  const me=team(S.me), lead=sorted[0].id===S.me?sorted[1]:sorted[0];
+  const labs={};Object.keys(me.by).sort((a,b)=>a-b).forEach(k=>{if(S.spd&&S.spd[k])labs[k]=S.spd[k]});
+  const strip=Object.keys(labs).map(sp=>{const a=me.by[sp]||0,b=lead.by[sp]||0;return `<div style="flex:1;text-align:center"><div class="note">${dl(labs[sp]).slice(0,3)}</div><div class="num" style="font-weight:700">${a}</div><div class="num mut">${b}</div></div>`}).join('')+
+    `<div style="flex:1;text-align:center"><div class="note">Hoy</div><div class="num" style="font-weight:700">${me.live}</div><div class="num mut">${lead.live}</div></div>`;
+  return trPendCard(false)+`<div class="glass card"><h3>Marcador de la semana</h3><div class="row">${strip}</div><div class="note" style="margin-top:6px">Fila de arriba: tú. Abajo: ${esc(tn(lead))}.</div></div>${rows}${LL?`<div class="glass card"><h3>Sesión</h3><div class="note" style="margin:6px 0 10px">Este dispositivo no recuerda tu clave. Al cerrar la app, o tras ${MIN_BLOQUEO} minutos sin usarla, hay que entrar otra vez.</div><button class="btn ghost" id="salir">Cerrar sesión</button><button class="btn ghost" id="borrar" style="margin-top:8px">Borrar todo de este dispositivo</button><div class="note" style="margin-top:8px">Borrar todo quita también tus intocables y ofertas guardados aquí.</div></div>`:''}`;
+}
+
+function agentsView(){
+  const hdAll=hdOf('b'), TD=todayKey(); if(st.ad&&!hdAll.includes(st.ad))st.ad=null;
+  const D=st.ad, hd=horizon('n');
+  const chips=['ALL','PG','SG','SF','PF','C'].map(p=>`<button class="chip ${st.pos===p?'on':''}" data-pos="${p}">${p==='ALL'?'Todos':p}</button>`).join('');
+  const dchips=`<div class="chips sc" style="margin-bottom:10px"><button class="chip ${D?'':'on'}" data-ad="">Semana ${S.mu+1}</button>${hdAll.map(d=>`<button class="chip ${D===d?'on':''}" data-ad="${d}">${d===TD?'Hoy':dsh(d)}</button>`).join('')}</div>`;
+  const filt=`<div class="chips">${chips}</div><div class="chips" style="margin-top:8px"><button class="chip ${st.hide?'on':''}" id="hide">Ocultar lesionados</button></div>`;
+  if(D){
+    const head=`<div class="glass card"><h3>Agentes libres</h3><div class="note" style="margin:6px 0 10px">Elige un día para ver solo los agentes que juegan ese día (sin los que ya empezaron ni los que siguen en waivers). Cada uno se mide contra el jugador al que tendrías que soltar.</div>${dchips}${filt}</div>`;
+    if(!dayReady(D)){
+      clearTimeout(window.__dc);window.__dc=setTimeout(()=>{try{dayAnalysis(D)}catch(_){}if(st.tab==='agents'&&st.ad===D)render()},30);
+      return head+`<div class="glass card"><div class="note">Calculando quién te conviene ese día…</div></div>`;
+    }
+    const A=dayAnalysis(D), L=dayList(D), when=D===TD?'hoy':dl(D);
+    const list=(A.fill.nba&&!A.late)?`<div class="glass card"><h3>Juegan ${esc(when)}</h3><div class="note" style="margin:6px 0 4px">Los ${MAXC} que más rinden ese día. "Hoy" es lo que te suma ese día; "neto" es lo que te suma o te cuesta en 2 semanas contando al que sueltas. Toca uno para el desglose.</div>${L.map(e=>faDayRow(e,D)).join('')||`<div class="mut" style="margin-top:8px">${st.pos!=='ALL'||st.hide?'No hay agentes con ese filtro.':'No hay agentes libres que valgan la pena ese día.'}</div>`}</div>`:'';
+    return head+dayCard(D,A)+list;
+  }
+  let L=S.fa.map(mkF).map(f=>({f,g:gamesIn(f.t,hd),sun:game(f.t,END())?1:0}));
+  L.forEach(x=>{x.v=valIn(x.f,hd)});
+  if(st.pos!=='ALL')L=L.filter(x=>x.f.pos.split('/').includes(st.pos));
+  if(st.hide)L=L.filter(x=>!x.f.inj);
+  L.sort((a,b)=>b.v-a.v);
+  const rows=L.slice(0,30).map(x=>{const f=x.f;const trend=(f.l15!=null&&f.s!=null&&f.l15-f.s>=4)?'<span class="pill good">Subiendo</span>':'';const rare=f.own<45?'<span class="pill amber">Poco visto</span>':'';
+    return `<div class="item tap" data-pl="${esc(f.n)}">${av(f,'sm')}<div class="grow"><div class="nm">${esc(f.n)} ${badge(f.inj)} ${f.ws==='W'?'<span class="pill">Waivers</span>':''}</div>
+      <div class="meta">${f.t} · ${f.pos} · prom ${f1(f.s)} · últ. 15: ${f1(f.l15)} · ${f.mn!=null?f0(f.mn)+' min':'– min'} · ${f.own}% dueño ${trend} ${rare}</div></div>
+      <div style="text-align:right"><div class="val">${x.g}</div><div class="note">juegos</div></div>
+      <div style="text-align:right;min-width:52px"><div class="val" style="color:var(--amber)">${f0(x.v)}</div><div class="note">sem. ${S.mu+1}</div></div></div>`}).join('');
+  return `<div class="glass card"><h3>Agentes libres</h3><div class="note" style="margin:6px 0 10px">Ordenados por puntos esperados en la semana ${S.mu+1} (${rng(NS(),NE())}): promedio ponderado × juegos × probabilidad de jugar. Son los 45 con mejor rendimiento reciente entre los disponibles. Para ver solo los que juegan un día, toca ese día.</div>
+    ${dchips}${filt}</div>
+    ${gapCard(roster(team(S.me)))}
+    <div class="glass card">${rows||'<div class="mut">No hay jugadores con ese filtro.</div>'}</div>`;
+}
+
+function planView(){
+  const P=planMoves(st.h), me=team(S.me), R=roster(me);
+  const used=st.h==='n'?0:me.acq, left=7-used;
+  const dayRows=P.hd.map(d=>{const o=planDay(R,d);const pct=o.firmes/10*100;const g=(S.sched[d]||[]).length;
+    return `<div class="row" style="padding:5px 0"><div style="width:76px" class="note">${dl(d)}</div><div class="grow"><div class="bar ${o.firmes<10?'':'me'}"><i style="width:${Math.max(3,pct)}%"></i></div></div><div class="num" style="width:62px;text-align:right"><b>${o.firmes}</b>/10</div><div class="num mut" style="width:48px;text-align:right">≈${f0(o.tot)}</div></div>`}).join('');
+  const moves=P.res.length?P.res.map(o=>swapRow(o,st.h)).join(''):'<div class="mut">Con las reglas actuales no veo un cambio que valga la pena: ningún agente libre supera con claridad a tus jugadores soltables.</div>';
+  const AP=autoProt(R);
+  const prot=R.filter(p=>p.slot!=='IR').map(p=>`<button class="chip ${st.prot.has(p.n)?'on':AP.has(p.n)?'auto':''}" data-prot="${esc(p.n)}">${esc(p.n)}${!st.prot.has(p.n)&&AP.has(p.n)?' · auto':''}</button>`).join('');
+  return `<div class="glass card"><h3>Planificador de movimientos</h3>
+    <div class="chips" style="margin:10px 0"><button class="chip ${st.h==='n'?'on':''}" data-h="n">Semana ${S.mu+1} (${rng(NS(),NE())})</button><button class="chip ${st.h==='c'?'on':''}" data-h="c">Resto de la semana ${S.mu}</button></div>
+    <div class="row"><div class="grow"><div class="note">Movimientos disponibles</div><div class="big" style="font-size:34px">${left} <span class="mut" style="font-size:18px">de 7</span></div></div>
+    <div style="text-align:right"><div class="note">Esperado de tu roster</div><div class="big" style="font-size:34px">≈${f0(P.b0)}</div></div></div>
+    <div class="warnbox" style="margin-top:10px">Tu liga usa waivers de 1 día. Si sueltas a alguien, no puedes recogerlo de inmediato, y quien esté en waivers tarda en llegar.</div></div>
+    <div class="glass card"><h3>Espacios llenos por día</h3><div class="note" style="margin:6px 0 8px">Cuántos de tus 10 titulares pueden jugar ese día con tu roster actual, y los puntos esperados.</div>${dayRows}</div>
+    <div class="glass card"><h3>Mejores cambios</h3><div class="note" style="margin:6px 0 4px">Cada uno gasta 1 movimiento. La ganancia es en puntos esperados de todo el periodo.</div>${moves}</div>
+    <div class="glass card"><h3>No soltar</h3><div class="note" style="margin:6px 0 10px">Toca un nombre para protegerlo a mano. Los marcados "auto" son tus 7 mejores por rendimiento esperado: la app tampoco los sugiere soltar aunque no los marques.</div><div class="chips">${prot}</div>
+    <div style="margin-top:14px"><div class="row"><div class="grow note">Probabilidad de que un jugador en día a día juegue su próximo partido</div><b class="num" id="dtdv">${Math.round(st.dtd*100)}%</b></div><input type="range" id="dtd" min="0" max="100" step="5" value="${Math.round(st.dtd*100)}" aria-label="Probabilidad de jugar en día a día"></div></div>`;
+}
+
+function goldView(){
+  const G=goldList();
+  const rows=G.length?G.map(o=>swapRow(o,'b')).join(''):'<div class="mut">Ahorita no veo ningún agente libre que valga la pena.</div>';
+  return `<div class="glass card"><h3>Minas de oro</h3><div class="note" style="margin:6px 0 10px">Puntos de fantasy de tu liga. Cada cambio respeta tus espacios por posición y nunca toca a tus 7 mejores. Toca uno para ver el desglose.</div>${rows}</div>`;
+}
+/* ---------- Mi radar: buscar a un jugador que viste ---------- */
+const norm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.'’\-]/g,' ').replace(/\s+/g,' ').trim();
+let _pool=null,_poolS=null;
+function radarPool(){
+  if(_pool&&_poolS===S)return _pool;
+  const out=[],seen=new Set(), add=(p,o)=>{if(seen.has(p.n))return;seen.add(p.n);p.owner=o;p.nn=norm(p.n);out.push(p)};
+  for(const t of S.teams)for(const a of t.r)add(mkP(a),t.id);
+  for(const a of S.fa)add(mkF(a),0);
+  for(const a of (S.fs||[]))add(mkF(a),0);
+  _pool=out;_poolS=S;return out;
+}
+function radarFind(q){
+  const nq=norm(q); if(!nq)return [];
+  const toks=nq.split(' '), res=[];
+  for(const p of radarPool()){
+    const words=p.nn.split(' '); let sc=0,ok=true;
+    for(const tk of toks){ if(words.some(w=>w.startsWith(tk)))sc+=2; else if(p.nn.includes(tk))sc+=1; else{ok=false;break} }
+    if(!ok)continue;
+    if(p.nn.startsWith(nq))sc+=3;
+    res.push({p,sc});
+  }
+  res.sort((a,b)=>b.sc-a.sc||((b.p.owner===0)-(a.p.owner===0))||b.p.e-a.p.e);
+  return res.slice(0,15).map(x=>x.p);
+}
+function radarResults(){
+  const q=st.q.trim(); if(!q)return '';
+  const L=radarFind(q);
+  if(!L.length)return `<div class="glass card"><div class="mut">No encontré a nadie con “${esc(q)}”. Prueba con el apellido o con menos letras. Un novato sin partidos jugados todavía no aparece.</div></div>`;
+  return `<div class="glass card">`+L.map(p=>{
+    const own=p.owner===0?(p.ws==='W'?'<span class="pill">Waivers</span>':'<span class="pill good">Libre</span>'):p.owner===S.me?'<span class="pill">En tu equipo</span>':`<span class="pill amber">Lo tiene ${esc(tn(team(p.owner)))}</span>`;
+    const attr=p.owner===0?`data-rd="${esc(p.n)}"`:`data-pl="${esc(p.n)}"`;
+    return `<div class="item tap" ${attr}>${av(p,'sm')}<div class="grow"><div class="nm">${esc(p.n)} ${badge(p.inj)}</div>
+      <div class="meta">${p.t} · ${p.pos} · ${p.gp} PJ · ${p.mn!=null?f0(p.mn)+' min':'– min'} ${own}</div></div>
+      <div style="text-align:right"><div class="val">${f0(p.e)}</div><div class="note">pts/juego</div></div><div class="chev">›</div></div>`}).join('')+`</div>`;
+}
+function radarView(){
+  return `<div class="glass card"><h3>Mi radar</h3><div class="note" style="margin:6px 0 10px">¿Viste a alguien que te gustó? Escribe su nombre o apellido, elígelo y te digo si te conviene, por quién cambiarlo y si es para esta semana o para largo plazo.</div>
+    <input class="sbox" id="rq" type="search" inputmode="search" placeholder="Buscar jugador…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Buscar jugador" value="${esc(st.q)}"></div>
+    <div id="rres">${radarResults()}</div>`;
+}
+const sgn=x=>(x>=0?'+':'−')+f0(Math.abs(x));
+const sg1=x=>(x>=0?'+':'−')+f1(Math.abs(x));
+const leftIn=(tm,hd)=>hd.reduce((n,d)=>{const g=game(tm,d);return n+((g&&!started(d,g.time))?1:0)},0);
+const pl=(n,w)=>n+' '+(n===1?w:w+'s');
+/* nivel de reemplazo: lo que rinde el 6.º mejor agente libre sano que hoy puedes agregar sin esperar waivers */
+function replLevel(){
+  const v=[...S.fa,...(S.fs||[])].map(mkF).filter(g=>g.ws!=='W'&&g.gp>=6&&!g.inj).map(g=>g.e).sort((a,b)=>b-a);
+  return v.length?v[Math.min(5,v.length-1)]:0;
+}
+/* el día táctico del radar: hoy si aún queda algún partido por empezar, si no el siguiente día con partidos */
+function radarDay(){
+  const t=todayKey();
+  if((S.sched[t]||[]).some(g=>g.split(' ')[1]>nowT()))return {day:t,isT:true,lab:'Hoy'};
+  const nx=days().find(d=>d>t&&(S.sched[d]||[]).length>0); if(!nx)return null;
+  const tm=Motor.masDias(t,1);
+  return {day:nx,isT:false,lab:nx===tm?'Mañana':dl(nx)};
+}
+function radarSheet(name){
+  const f0p=findAny(name); if(!f0p)return '<div class="mut">No encontré a este jugador.</div>';
+  const f={...f0p,slot:'BE'}, me=team(S.me), RD=radarDay();
+  let Hz=st.rh; if(Hz==='d'&&!RD)Hz='c'; if(Hz!=='d'&&Hz!=='c'&&Hz!=='l')Hz='l';      // Hz: 'd' hoy/mañana · 'c' resto de esta semana · 'l' largo plazo
+  const R0=roster(me), AP=autoProt(R0), hdB=hdOf('b'), hdC=hdays('c'), hdN=hdays('n'), dayD=RD?RD.day:null, repl=replLevel();
+  const Rd=sinDTD(R0), bt={}, fe=f.e;       // la etiqueta "día a día" de los míos no cuenta para decidir a quién soltar
+  const gmD=RD?game(f.t,dayD):null, playsD=!!(gmD&&!started(dayD,gmD.time));
+  const flC=leftIn(f.t,hdC), flN=gamesIn(f.t,hdN), out=isOut(f), nextWk=Hz==='d'&&dayD>END();
+  const waitW=f.ws==='W'&&(Hz==='c'||(Hz==='d'&&dayD<NS()));
+  const rows=R0.map(d=>{
+    const ev=swapEval(Rd,f,d,hdB,bt), sum=fn=>ev.rows.filter(fn).reduce((a,r)=>a+r.diff,0);
+    const gC=sum(r=>hdC.includes(r.day)), gN=sum(r=>hdN.includes(r.day)), gD=dayD?sum(r=>r.day===dayD):0;
+    const de=d.e, guard=st.prot.has(d.n)||AP.has(d.n), ir=d.slot==='IR';
+    const gd=dayD?game(d.t,dayD):null;
+    /* sacrificable: no es de los protegidos ni está en IR, y o rinde menos que lo que ya hay libre, o el nuevo rinde igual o más */
+    const expend=!guard&&!ir&&(de<repl||de<=fe+1);
+    return {d,gC,gN,gD,gain:ev.gain,ir,guard,de,val:de,expend,pg:fe-de,lc:leftIn(d.t,hdC),ln:gamesIn(d.t,hdN),ld:(gd&&!started(dayD,gd.time))?1:0};
+  });
+  const tact=r=>Hz==='d'?r.gD:r.gC;                         // lo que cambia dentro de la ventana elegida
+  const okRow=r=>Hz==='l'?(r.pg>0&&r.gain>0.5):(tact(r)>0.5&&r.expend&&r.gain>=-1);   // corto plazo: sacrificable y sin perder la semana siguiente
+  const mv=r=>Hz==='l'?r.pg:tact(r);
+  const block=r=>r.guard||r.ir||(Hz!=='l'&&!r.expend);
+  const cmp=(a,b)=>Hz==='l'?b.pg-a.pg:(Math.round(tact(b)/3)-Math.round(tact(a)/3))||(a.val-b.val);   // ganancia parecida: suelta al menos valioso
+  const free=rows.filter(r=>!r.guard&&!r.ir).sort(cmp);
+  const best=free.find(okRow)||null, cand=best||(Hz==='l'?free[0]:free.find(r=>r.expend))||null;
+  const tac=Hz==='l'?[]:rows.filter(r=>!r.ir&&tact(r)>0.5).sort((a,b)=>(a.guard-b.guard)||(a.expend?0:1)-(b.expend?0:1)||a.val-b.val);
+  const tr=(f.l15!=null&&f.s!=null)?f.l15-f.s:null, left7=7-me.acq;
+  const per=Hz==='d'?(RD.isT?'hoy':RD.lab==='Mañana'?'mañana':'el '+RD.lab):Hz==='c'?'esta semana':'largo plazo';
+  const flW=Hz==='d'?(playsD?1:0):flC, dlW=r=>Hz==='d'?r.ld:r.lc, pf=esc(f.n);
+  const mov=nextWk?'Cuenta como movimiento de la semana siguiente (tienes 7).':left7>0?`Gasta 1 de los ${left7} movimientos que te quedan esta semana.`:'Ojo: ya usaste los 7 movimientos de esta semana.';
+  const longOk=rows.filter(r=>!r.guard&&!r.ir&&r.pg>=3&&f.gp>=8&&r.gain>0.5).sort((a,b)=>b.pg-a.pg)[0];
+  const forget="Si lo sueltas no lo recuperas: pasa a waivers con 1 día de espera y casi seguro lo agarra alguien de tu liga.";
+  let text,reasons=[],pill='';
+  if(out){
+    text=`Ahorita no: ${pf} está fuera y no suma puntos hasta que regrese${M().regreso(f)?' (ESPN espera que vuelva el '+dl(M().regreso(f)).toLowerCase()+')':''}.`;
+    reasons.push('Si lo quieres para cuando vuelva, déjalo en tu radar y revisa su estado más adelante.');
+  } else if(Hz!=='l'){
+    if(waitW){
+      text=`No sirve para ${per}: ${pf} está en waivers y no entra a tu equipo hasta la semana siguiente.`;
+      reasons.push('Revísalo en "Largo plazo": ahí sí cuenta aunque tarde en llegar.');
+    } else if(flW===0){
+      text=Hz==='d'?`No te sirve para ${per}: ${gmD?`el partido de ${pf} ya empezó`:`${pf} no juega ese día`}.`:`No te sirve para ${per}: a ${pf} ya no le quedan partidos en lo que resta de la semana.`;
+      reasons.push('Un jugador sin partidos no suma nada y solo te gastaría un movimiento.');
+      if(longOk)reasons.push(`Lo que sí: a largo plazo podría valer la pena (sustituyendo a ${esc(longOk.d.n)}). Mira la pestaña "Largo plazo".`);
+    } else if(best){
+      const d=best.d, dlc=dlW(best), g=tact(best);
+      text=g<8?`Conviene poco para ${per}: soltando a <b>${esc(d.n)}</b> sumas solo ≈${sgn(g)} pts.`:`Sí te conviene para ${per}: soltando a <b>${esc(d.n)}</b> sumas ≈${sgn(g)} pts.`;
+      pill=g<8?`<span class="pill amber">Ganancia chica</span>`:`<span class="pill good">Vale la pena ${per}</span>`;
+      reasons.push(Hz==='d'?`${pf} juega ${per} y se espera que haga ≈${f1(fe)} pts.`:`${pf} te juega ${pl(flC,'partido')} más esta semana, a ≈${f1(fe)} pts por partido (≈${f0(flC*fe)} pts en total).`);
+      reasons.push(dlc===0?`${esc(d.n)} no juega ${Hz==='d'?per:'más esta semana'}, así que soltarlo no te quita puntos ahora.`:`${esc(d.n)} ${Hz==='d'?'también juega '+per:'todavía juega '+pl(dlc,'partido')+' esta semana'} (≈${f1(best.de)} por partido); con tu mejor alineación el cambio neto es ≈${sgn(g)}.`);
+      reasons.push(best.val<repl?`${esc(d.n)} es sacrificable: rinde ${f1(best.val)} por partido y ya hay agentes libres de ≈${f0(repl)}. ${forget}`:`${pf} rinde igual o más por partido que ${esc(d.n)} (${f1(fe)} contra ${f1(best.val)}), así que no pierdes calidad al soltarlo.`);
+      reasons.push(nextWk?`Mirando más adelante: la semana siguiente completa te deja ≈${sgn(best.gN)} pts. No cambias futuro por presente.`:`Mirando más adelante: lo que resta de esta semana ${sgn(best.gC)} y la siguiente ${sgn(best.gN)}. No cambias futuro por presente.`);
+      if(f.ws==='W')reasons.push('Está en waivers: lo pides ahora y entra a tiempo, aunque puede que no te lo den.');
+      reasons.push(g<8?`La ganancia es chica para gastar un movimiento. ${mov}`:mov);
+      if(f.gp<8)reasons.push(`Ojo: solo lleva ${f.gp} partidos jugados, el promedio puede engañar.`);
+    } else if(tac.length){
+      const t0=tac[0], d=t0.d, g=tact(t0);
+      if(!t0.expend){
+        const why0=st.prot.has(d.n)?'lo marcaste como no soltar':AP.has(d.n)?'está entre tus 7 mejores':`rinde ${f1(t0.val)} por partido y es mejor que casi cualquier agente libre`;
+        text=`Solo sale bien soltando a <b>${esc(d.n)}</b> (≈${sgn(g)} pts ${per}), pero no te lo recomiendo: ${why0}.`;
+        pill='<span class="pill">No conviene</span>';
+        reasons.push(dlW(t0)===0?`${esc(d.n)} no juega ${Hz==='d'?per:'más esta semana'}, por eso soltarlo parece gratis ahorita, pero no lo es: es un jugador que te va a rendir después.`:`${esc(d.n)} te rinde ${f1(t0.val)} por partido y lo vas a seguir ocupando.`);
+        if(t0.gN<-0.5)reasons.push(`La semana siguiente te juega ${pl(t0.ln,'partido')}; con ${pf} en su lugar eso son ≈${sgn(t0.gN)} pts.`);
+        reasons.push(forget);
+        reasons.push(`Ganar ≈${f0(g)} pts ${per} no compensa perder a un jugador de ≈${f0(t0.val)} por partido, y no tienes otro jugador sacrificable que te deje ganancia.`);
+      } else {
+        text=`Te daría ≈${sgn(g)} pts ${per} soltando a ${esc(d.n)}, pero luego pierdes más (≈${sgn(t0.gN)} la semana siguiente): no conviene.`;
+        pill='<span class="pill">No conviene</span>';
+        reasons.push(`${esc(d.n)} te juega ${pl(t0.ln,'partido')} la semana siguiente y ${pf} ${pl(flN,'partido')}.`);
+      }
+      if(longOk)reasons.push(`Para largo plazo sí podría servirte (sustituyendo a ${esc(longOk.d.n)}): mira esa pestaña.`);
+    } else {
+      text=`No te conviene para ${per}: ${pf} no te suma puntos ${Hz==='d'?'ese día ':''}con ninguno de tus jugadores sacrificables.`;
+      pill='<span class="pill">No conviene</span>';
+      if(cand){
+        const dlc=dlW(cand);
+        reasons.push(`El menos malo es soltar a ${esc(cand.d.n)}: ${sgn(tact(cand))} pts ${per}.`);
+        if(dlc>=flW)reasons.push(`${esc(cand.d.n)} te juega ${pl(dlc,'partido')} y ${pf} ${pl(flW,'partido')}: no ganas partidos.`);
+        if(fe<=cand.val+1)reasons.push(`${pf} rinde ${f1(fe)} por partido y ${esc(cand.d.n)} ${f1(cand.val)}: no rinde más.`);
+        else if(dlc<flW)reasons.push('Aunque juega más partidos, tus espacios de posición ya están ocupados y no hay hueco que aproveche.');
+      } else reasons.push('Ahorita ninguno de tus jugadores es sacrificable: todos rinden más que lo que hay libre o los tienes protegidos.');
+      if(longOk)reasons.push(`Para largo plazo sí podría servirte (sustituyendo a ${esc(longOk.d.n)}): mira esa pestaña.`);
+    }
+  } else {
+    if(best){
+      const d=best.d, lab=labelOf(f,d);
+      if(lab==='Para mucho tiempo'){
+        text=`Sí te conviene a largo plazo: soltando a <b>${esc(d.n)}</b> mejoras ≈${f1(best.pg)} pts por partido.`;
+        pill='<span class="pill good">Para mucho tiempo</span>';
+        reasons.push(`${pf} rinde ${f1(fe)} por partido y ${esc(d.n)} ${f1(best.de)}: la diferencia viene de su nivel, no de cuántos partidos tenga una semana.`);
+        reasons.push(`En las próximas dos semanas eso son ≈${sgn(best.gain)} pts (esta semana ${sgn(best.gC)}, la siguiente ${sgn(best.gN)}).`);
+        if(best.val>=repl)reasons.push(`Ojo: ${esc(d.n)} rinde ${f1(best.val)} por partido y no lo recuperas si lo sueltas (waivers de 1 día; un compañero lo puede agarrar). Aquí vale la pena porque ${pf} es claramente mejor.`);
+        if(tr!=null&&tr>=3)reasons.push(`Además viene subiendo: ${f1(f.l15)} en sus últimos 15 contra ${f1(f.s)} de temporada.`);
+        if(tr!=null&&tr<=-3)reasons.push(`Ojo: viene bajando (${f1(f.l15)} en sus últimos 15 contra ${f1(f.s)} de temporada).`);
+        reasons.push(`Lleva ${f.gp} partidos jugados, suficiente muestra para fiarse.`);
+        if(best.gC<-2)reasons.push(`Si lo haces ahorita te cuesta ${f0(-best.gC)} pts esta semana; si lo haces después del domingo no pierdes esos puntos.`);
+      } else {
+        text=`Todavía no para largo plazo: soltando a ${esc(d.n)} solo mejoras ≈${f1(best.pg)} pts por partido${f.gp<8?` y ${pf} lleva apenas ${f.gp} partidos jugados`:''}.`;
+        pill='<span class="pill amber">Todavía no</span>';
+        if(best.pg<3)reasons.push('Para quedártelo conviene que rinda al menos 3 pts más por partido que a quien sueltas: gastas un movimiento y a '+esc(d.n)+' lo puede recoger otro.');
+        if(f.gp<8)reasons.push(`Con ${f.gp} partidos jugados la muestra es chica; espera a ver si sostiene el nivel.`);
+        const sh=rows.filter(r=>r.expend&&(r.gC>0.5)&&r.gain>=-1)[0];
+        if(sh)reasons.push(`Como jugada corta sí te sirve (soltando a ${esc(sh.d.n)}, ≈${sgn(sh.gC)} esta semana). Mira "Esta semana".`);
+      }
+    } else {
+      const w=[...free].sort((a,b)=>a.de-b.de)[0];
+      text=`No te conviene a largo plazo: ${pf} rinde ${f1(fe)} pts por partido y no supera a ninguno de tus jugadores que puedes soltar.`;
+      pill='<span class="pill">No conviene</span>';
+      if(w)reasons.push(`El más flojo que podrías soltar es ${esc(w.d.n)} con ${f1(w.de)} por partido.`);
+    }
+  }
+  // ¿hay alguien mejor? mismo jugador a soltar, probando a los agentes libres que sigo, con la métrica del horizonte elegido
+  const dStar=cand&&cand.d; let alt=[];
+  if(dStar&&!out){
+    const inW=day=>Hz==='d'?day===dayD:Hz==='c'?hdC.includes(day):true, hdW=hdB.filter(inW);
+    const mine=best?(Hz==='l'?best.pg:tact(best)):0;
+    const cs=S.fa.map(mkF).filter(g=>g.n!==f.n&&!isOut(g)&&!(g.ws==='W'&&Hz!=='l'&&(Hz==='c'||dayD<NS()))).map(g=>({g,v:valIn(g,hdW)})).sort((a,b)=>b.v-a.v).slice(0,18);
+    for(const {g} of cs){
+      const ev=swapEval(Rd,g,dStar,hdB,bt), ge=g.e, pgg=ge-dStar.e;
+      const tg=ev.rows.filter(r=>inW(r.day)).reduce((a,r)=>a+r.diff,0);
+      if(Hz==='l'){ if(g.gp>=8&&ev.gain>0.5&&pgg>mine+2)alt.push({add:g,drop:dStar,gain:ev.gain,label:labelOf(g,dStar),k:pgg}); }
+      else if(tg>mine+2&&tg>0.5&&ev.gain>=-1&&(dStar.e<repl||dStar.e<=ge+1))alt.push({add:g,drop:dStar,gain:tg,label:labelOf(g,dStar),k:tg});
+    }
+    alt.sort((a,b)=>b.k-a.k); alt=alt.slice(0,3);
+  }
+  const kk=Hz==='d'?'rd':Hz==='c'?'rc':'b';
+  const altHtml=!dStar||out?'':alt.length?`<div class="glass card"><h3>¿Hay alguien mejor?</h3><div class="note" style="margin:6px 0 4px">Soltando también a ${esc(dStar.n)}, estos agentes libres te sirven más ${Hz==='l'?'a largo plazo':'para '+per} que ${pf}:</div>${alt.map(o=>swapRow(o,kk)).join('')}</div>`
+    :`<div class="glass card"><h3>¿Hay alguien mejor?</h3><div class="note" style="margin-top:6px">Con esa misma baja (${esc(dStar.n)}), ninguno de los agentes libres que sigo te sirve más ${Hz==='l'?'a largo plazo':'para '+per} que ${pf}.</div></div>`;
+  const chips=[...(RD?[['d',RD.lab]]:[]),['c','Esta semana'],['l','Largo plazo']].map(([k,l])=>`<button class="chip ${Hz===k?'on':''}" data-rh="${k}">${esc(l)}</button>`).join('');
+  const hint={d:`Jugada de un día: lo traes por el partido ${RD&&RD.isT?'de hoy':'de '+(RD?RD.lab:'')}. Lo que sueltas no lo recuperas, así que solo cuento como sacrificables a los que rinden menos que lo que hay libre.`,c:`Lo que resta de la semana (${rng(todayKey(),END())}). Cuenta cuántos juega, pero también la semana siguiente: no te recomiendo soltar a un jugador bueno solo porque ya no juega esta semana.`,l:'Para quedártelo: pesa su nivel por partido, su muestra y su tendencia, no el calendario de una semana.'}[Hz];
+  const list=[...rows].sort((a,b)=>(block(a)-block(b))||cmp(a,b)).map(r=>{
+    const ok=okRow(r)&&!r.guard&&!r.ir;
+    const pillx=!okRow(r)?'<span class="pill">No conviene</span>':Hz==='l'?(r.pg>=3&&f.gp>=8?'<span class="pill good">Para mucho tiempo</span>':'<span class="pill amber">Mejora poco</span>'):`<span class="pill good">Sirve ${per}</span>`;
+    const keep=Hz!=='l'&&!r.expend&&!r.guard&&!r.ir;
+    const info=Hz==='l'?`${f1(r.de)} vs ${f1(fe)} pts/juego · 2 semanas ${sgn(r.gain)}`:`${f1(r.de)} vs ${f1(fe)} pts/juego · juega ${dlW(r)} vs ${flW}${keep&&r.gN<-0.5?` · siguiente ${sgn(r.gN)}`:''}`;
+    const valr=Hz==='l'?sg1(r.pg):sgn(tact(r)), unit=Hz==='l'?'por juego':'pts';
+    return `<div class="item tap ${ok?'':'dim'}" data-sw="${esc(f.n)}|${esc(r.d.n)}|${kk}">${av(r.d,'sm')}<div class="grow"><div class="nm">Soltar a ${esc(r.d.n)} ${badge(r.d.inj)} ${r.ir?'<span class="pill">IR: no te cuesta puntos ahora</span>':''} ${best&&r===best?'<span class="pill good">Mejor opción</span>':''} ${r.guard&&!r.ir?'<span class="pill amber">De tus mejores</span>':''} ${keep?'<span class="pill amber">Te rinde después</span>':''}</div>
+      <div class="meta">${info} · ${pillx}</div></div>
+      <div style="text-align:right"><div class="val">${valr}</div><div class="note">${unit}</div></div><div class="chev">›</div></div>`}).join('');
+  const why=[];
+  why.push(`Rinde ${f1(fe)} pts fantasy por partido (promedio ponderado de temporada, últimos 30, 15 y 7, y proyección de ESPN).${f.inj==='DTD'?` Está en día a día: cuento ${Math.round(st.dtd*100)}% de que juegue su próximo partido, y más en los siguientes.`:''}`);
+  why.push(`Juega ${pl(flC,'partido')} lo que resta de esta semana y ${pl(flN,'partido')} la siguiente.`);
+  if(Hz!=='l'&&tr!=null&&tr>=3)why.push(`Viene subiendo: ${f1(f.l15)} en sus últimos 15 contra ${f1(f.s)} de temporada.`);
+  if(Hz!=='l'&&tr!=null&&tr<=-3)why.push(`Viene bajando: ${f1(f.l15)} en sus últimos 15 contra ${f1(f.s)} de temporada.`);
+  if(f.mn!=null)why.push(f.mn>=28?`Juega ${f0(f.mn)} minutos por partido: rol sólido.`:f.mn<20?`Solo ${f0(f.mn)} minutos por partido: es más riesgoso de lo que parece.`:`Juega ${f0(f.mn)} minutos por partido.`);
+  if(Hz!=='l'&&f.gp<8)why.push(`Solo lleva ${f.gp} partidos jugados: la muestra es chica.`);
+  if(f.own!=null)why.push(f.own<45?`Lo tiene solo el ${f.own}% de las ligas de ESPN: es de los poco vistos.`:`Lo tiene el ${f.own}% de las ligas de ESPN.`);
+  if(f.ws==='W')why.push('Está en waivers: solo cuenta desde la próxima semana y puede que no llegue a ti.');
+  return `<div class="glass card"><div class="row" style="gap:10px">${av(f)}<div class="grow"><div class="nm" style="font-size:18px">${pf} ${badge(f.inj)} ${f.ws==='W'?'<span class="pill">Waivers</span>':'<span class="pill good">Libre</span>'}</div><div class="meta">${f.t} · ${esc(f.pos)}</div></div></div>
+    <div class="hero" style="margin-top:14px"><div class="stat"><div class="lab">Esperado</div><div class="big">${f0(fe)}</div><div class="note">pts fantasy por juego</div></div><div class="stat"><div class="lab">Juegos</div><div class="big">${flC}<span class="mut" style="font-size:22px"> + ${flN}</span></div><div class="note">resto de la semana + la siguiente</div></div></div></div>
+    <div class="glass card"><h3>¿Para cuándo lo quieres?</h3><div class="chips" style="margin-top:10px">${chips}</div><div class="note" style="margin-top:8px">${hint}</div></div>
+    <div class="glass card"><h3>¿Te conviene ${Hz==='l'?'a largo plazo':'para '+per}?</h3><div style="margin-top:8px">${text}</div>${pill?`<div style="margin-top:8px">${pill}</div>`:''}${reasons.length?`<ul class="why">${reasons.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div>
+    ${out?'':`<div class="glass card"><h3>¿Por quién lo cambias?</h3><div class="note" style="margin:6px 0 6px">Soltar a cada uno de tu roster para meter a ${pf}, medido ${Hz==='l'?'a largo plazo (puntos por juego)':'para '+per}. Los opacos no conviene. Toca uno para el desglose.</div>${list}</div>`}
+    ${altHtml}
+    <div class="glass card"><h3>Sobre el jugador</h3><ul class="why">${why.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="chip" data-pl="${esc(f.n)}">Ver ficha completa</button></div>`;
+}
+/* Minas: días con huecos en tu alineación y la mejor jugada para cada uno (se calcula aparte para no trabar la pantalla) */
+function gapGold(){
+  const R=roster(team(S.me)), TD=todayKey();
+  const gaps=hdOf('b').map(d=>({d,F:dayFill(R,d)})).filter(x=>x.F.nba&&x.F.empty.length>=2&&!(x.d===TD&&!(S.sched[x.d]||[]).some(g=>!started(x.d,g.split(' ')[1])))).slice(0,3);
+  if(!gaps.length)return '';
+  const todo=gaps.filter(x=>!dayReady(x.d));
+  if(todo.length){clearTimeout(window.__gg);window.__gg=setTimeout(()=>{try{todo.forEach(x=>dayAnalysis(x.d))}catch(_){}if(st.tab==='gold'&&st.mt==='gold')render()},30)}
+  const sg=x=>(x>=0?'+':'−')+f0(Math.abs(x));
+  const rows=gaps.map(({d,F})=>{
+    let line='<span class="mut">calculando…</span>',val='';
+    if(dayReady(d)){
+      const A=dayAnalysis(d), s=A.steps[0], so=A.evals.find(e=>!e.none&&!e.sac&&e.d&&e.net>=MINNET&&(e.d.e-e.fe)<=3);
+      if(s){line=`Agrega a <b>${esc(s.f.n)}</b>${s.d?` y suelta a ${esc(s.d.n)}`:''}`;val=`<div class="val">${sg(s.net)}</div><div class="note">neto</div>`}
+      else if(so){line=`Opción si aceptas perder un poco de calidad: ${esc(so.f.n)} por ${esc(so.d.n)}`;val=`<div class="val">${sg(so.net)}</div><div class="note">neto</div>`}
+      else line='Ningún agente vale el movimiento sin soltar a alguien mejor';
+    }
+    return `<div class="item tap" data-goad="${d}"><div class="grow"><div class="nm">${esc(dayName(d))}: ${F.filled} de 10 espacios <span class="mut" style="font-weight:400">· ${F.nba} ${F.nba===1?'partido':'partidos'} NBA</span></div><div class="meta">Faltan ${F.empty.length} · ${line}</div></div>${val}<div class="chev">›</div></div>`;
+  }).join('');
+  return `<div class="glass card"><h3>Días con huecos</h3><div class="note" style="margin:6px 0 4px">Días en que te faltan jugadores que jueguen. Con pocos partidos en la NBA les pasa a todos; solo conviene llenarlos si no sueltas a alguien mejor. Toca uno para ver los agentes de ese día.</div>${rows}</div>`;
+}
+function minasView(){
+  const tabs=`<div class="chips" style="margin-bottom:12px"><button class="chip ${st.mt==='gold'?'on':''}" data-mt="gold">Minas de oro</button><button class="chip ${st.mt==='radar'?'on':''}" data-mt="radar">Mi radar</button></div>`;
+  return tabs+(st.mt==='radar'?radarView():goldView()+gapGold());
+}
+
+/*TR-START*/
+
+/* ================= TRAITS: intercambios con tus compañeros =================
+   Cada intercambio (hasta 2x2) se mide con el mismo tipo de alineación diaria que usa el resto de la app, para los dos equipos:
+   - "esta semana": lo que queda de la semana (o la siguiente si ya casi termina), partido por partido.
+   - "largo plazo": por semana, con la probabilidad de jugar promedio de lo que queda de temporada.
+   - "cómo lo ve tu amigo": valor por promedio de temporada, por proyección de ESPN y mezcla, sin lesiones ni calendario. */
+const TR_MODES=[['w','Esta semana'],['l','Largo plazo'],['d','Discreta'],['p','Pareja'],['o','Mis ofertas']];
+const TR_TOL={s:0.99,m:0.97,x:0.93};      // qué tan justo debe verse para él: muy discreta · moderada · máxima
+const TR_EPS=8;                            // pts por semana: por debajo de esto es ruido (la semana de un equipo suma ≈1,200)
+const TR_PER=9, TR_KEEP=30;
+const TR_ACC=['Baja','Media','Buena','Alta'];
+let _tc=null;
+/* trades que ESPN ya aceptó pero tiene en revisión (todavía no mueven jugadores): se leen del robot (S.pt) */
+let _trPS=null,_trPT=null,_trPC=null;
+function trPend(){
+  if(_trPC&&_trPS===S&&_trPT===S.pt)return _trPC;
+  const ids={},seen=new Set(),acc=[],prop=[];
+  for(const t of S.teams)for(const a of t.r)ids[String(a[12])]={a,tid:t.id};
+  for(const x of (S.pt||[])){
+    if(!x||x.st!=='PENDING'||seen.has(x.i)||!Array.isArray(x.it))continue;
+    const mv=[];let ok=true;
+    for(const it of x.it){const o=ids[String(it[0])];if(!o||o.tid!==it[1]){ok=false;break}mv.push({id:String(it[0]),n:o.a[0],fr:it[1],to:it[2],row:o.a})}
+    if(!ok||!mv.length)continue;               // ya se ejecutó o no lo reconozco
+    const ty=String(x.ty||'');
+    if(ty==='TRADE_ACCEPT'){seen.add(x.i);acc.push({i:x.i,pd:x.pd,pr:x.pr,mv})}
+    else if(ty==='TRADE_PROPOSAL'){seen.add(x.i);prop.push({i:x.i,pd:x.pd,pr:x.pr,mv})}
+  }
+  _trPS=S;_trPT=S.pt;return _trPC={acc,prop};
+}
+function trRows(t){                              // roster tal como quedaría con los trades aceptados (si el interruptor está encendido)
+  if(st.trp==='0')return t.r;
+  const P=trPend();if(!P.acc.length)return t.r;
+  let rows=t.r;
+  for(const x of P.acc){
+    const out=new Set(x.mv.filter(m=>m.fr===t.id).map(m=>m.id)),inn=x.mv.filter(m=>m.to===t.id);
+    if(!out.size&&!inn.length)continue;
+    rows=rows.filter(a=>!out.has(String(a[12]))).concat(inn.map(m=>{const r=m.row.slice();r[2]='BE';return r}));
+  }
+  return rows;
+}
+function trSig(){
+  const r=S.teams.map(t=>t.r.map(a=>a[0]+a[2]+a[3]+a[6]).join(',')).join(';');
+  const g=Object.keys(S.sched).sort().map(d=>d+(S.sched[d]||[]).length).join(',');
+  return [st.dtd,[...st.prot].sort().join(','),todayKey(),S.mu,r,g,(S.fa[0]||[])[0],S.rs||'',S.ir==null?'':S.ir,JSON.stringify(S.op||''),st.trp||'1',JSON.stringify((S.pt||[]).map(x=>[x.i,x.st,x.ty,x.pd])),Math.floor(Date.now()/3.6e6)].join('|');
+}
+let _tcT=0;
+const trTouch=()=>{_tcT=0};                  // se llama al dibujar: así los cambios de datos o de intocables se notan al momento
+function trCache(){                          // la firma es cara: se revisa como mucho una vez por segundo
+  const t=typeof performance!=='undefined'?performance.now():Date.now();
+  if(_tc&&t-_tcT<1000)return _tc;
+  _tcT=t;const k=trSig();if(_tc&&_tc.k===k)return _tc;
+  return _tc={k,t:{},pair:{},ex:new Map(),res:{},job:{},hor:null,ge:null,sub:{}};
+}
+function trLim(){let m=0;for(const t of S.teams)m=Math.max(m,t.r.length);return S.rs||Math.max(14,m)}
+const trIrCap=()=>S.ir!=null?S.ir:1;
+const stN=id=>{const l=S.teams.map(t=>[t.id,(t.rec||'0-0').split('-').map(Number)]);l.sort((a,b)=>(b[1][0]-a[1][0])||(a[1][1]-b[1][1]));return l.findIndex(x=>x[0]===id)+1};
+/* "largo plazo": el mismo promedio y la misma curva de disponibilidad del motor, pero sobre lo que queda de temporada */
+const asLT=p=>({...p,avl:M().probResto(p),slot:p.slot==='IR'?'BE':p.slot});
+const slotBE=p=>p.slot==='BE'?p:{...p,slot:'BE'};
+const pvOne=(p,v)=>{const s=p.s!=null?p.s:(p.pr!=null?p.pr:p.e),r=p.pr!=null?p.pr:s,x=v==='s'?s:v==='r'?r:(s+r)/2;return Math.pow(Math.max(x,0)/30,1.3)*30};
+function trEnt(p){return {n:p.n,w:p,l:asLT(p),p,ir:p.slot==='IR',out:isOut(p),pv:{s:pvOne(p,'s'),r:pvOne(p,'r'),m:pvOne(p,'m')}}}
+const trIn=e=>({n:e.n,w:slotBE(e.w),l:e.l,p:e.p,ir:false,out:e.out,pv:e.pv});
+
+/* un intercambio aceptado hoy se ejecuta después de la revisión de la liga (S.tr.rev horas): los partidos de antes no cuentan.
+   Si se ejecuta tarde (a partir de las 6 pm ET) cuento desde el día siguiente; si es temprano, desde ese mismo día. */
+function trStart(){
+  const C=trCache();if(C.stt)return C.stt;
+  const rev=(S.tr&&S.tr.rev)||0;
+  if(!rev)return C.stt={first:null,rev:0,exec:0};
+  const ex=Date.now()+rev*3600e3;
+  const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ex)).reduce((a,x)=>(a[x.type]=x.value,a),{});
+  const dk=p.year+'-'+p.month+'-'+p.day,late=Number(p.hour)>=18;
+  return C.stt={first:days().find(d=>late?d>dk:d>=dk)||null,rev,exec:ex};
+}
+function trHor(){
+  const C=trCache();if(C.hor)return C.hor;
+  const T=trStart(),c0=horizon('c'),n0=horizon('n'),fl=T.first;
+  const c=fl?c0.filter(d=>d>=fl):c0,n=fl?n0.filter(d=>d>=fl):n0,useC=c.length>=3,wk=useC?c:n,lt=[...c,...n];
+  const lag=useC&&fl&&c.length<c0.length?' (desde el '+dl(c[0]||fl).toLowerCase()+')':'';
+  return C.hor={c,n,wk,lt,wkMu:useC?S.mu:S.mu+1,wkLab:(useC?'el resto de la semana '+S.mu:'la semana '+(S.mu+1))+lag,k:7/Math.max(1,lt.length),wkK:7/Math.max(1,wk.length)};
+}
+function tvW(E){const H=trHor(),R=E.map(e=>e.w);let t=0;for(const d of H.wk)t+=fastDay(R,d);return t}
+function tvL(E){const H=trHor(),R=E.map(e=>e.l);let t=0;for(const d of H.lt)t+=fastDay(R,d);return t*H.k}
+const nonIR=E=>{let n=0;for(const e of E)if(!e.ir)n++;return n};
+
+function trTeam(tid){
+  const C=trCache();if(C.t[tid])return C.t[tid];
+  const E=roster({r:trRows(team(tid))}).map(trEnt),T={id:tid,E,by:{},size:E.length,n0:nonIR(E)};
+  E.forEach(e=>T.by[e.n]=e);
+  T.W=tvW(E);T.L=tvL(E);T.lossW={};T.lossL={};
+  for(const e of E){const R=E.filter(x=>x!==e);T.lossW[e.n]=T.W-tvW(R);T.lossL[e.n]=T.L-tvL(R)}
+  const prot=tid===S.me?st.prot:new Set();
+  T.cheap=E.filter(e=>!e.ir&&!prot.has(e.n)).map(e=>({n:e.n,w:T.lossW[e.n],l:T.lossL[e.n]})).sort((a,b)=>a.l-b.l);
+  // agentes que llenarían un lugar libre (sin waivers, sanos)
+  const H=trHor(),have=new Set(E.map(e=>e.n));
+  if(!C.ge){C.ge=faPool().filter(f=>f.ws!=='W'&&f.gp>=5&&!isOut(f))
+    .map(f=>({f,v:f.e*M().probResto(f)*gamesIn(f.t,H.lt)})).sort((a,b)=>b.v-a.v).slice(0,10).map(x=>trEnt({...x.f,slot:'BE'}))}
+  T.rg=C.ge.filter(f=>!have.has(f.n)).map(f=>({f,gW:tvW(E.concat([f]))-T.W,gL:tvL(E.concat([f]))-T.L})).sort((a,b)=>b.gL-a.gL).slice(0,5);
+  return C.t[tid]=T;
+}
+function trPair(fid){                        // lo que cada jugador de él me suma a mí, y cada uno mío a él, sin mirar el tope de roster
+  const C=trCache();if(C.pair[fid])return C.pair[fid];
+  const A=trTeam(S.me),B=trTeam(fid),P={qa:{},ga:{}};
+  for(const q of B.E){const e=trIn(q),E2=A.E.concat([e]);P.qa[q.n]={w:tvW(E2)-A.W,l:tvL(E2)-A.L}}
+  for(const g of A.E){const e=trIn(g),E2=B.E.concat([e]);P.ga[g.n]={w:tvW(E2)-B.W,l:tvL(E2)-B.L}}
+  return C.pair[fid]=P;
+}
+/* cuerpos de más o de menos tras el cambio: usa el espacio de IR si hay lesionados, suelta a quien menos pierdes, o llena con el mejor agente */
+function trSettle(T,E1,lim,prot,extra){
+  let E=E1.slice();const drops=[],adds=[],toIR=[],cap=lim-trIrCap(),irCap=trIrCap();
+  while(nonIR(E)>cap&&E.length-nonIR(E)<irCap){
+    const c=E.filter(e=>!e.ir&&isOut(e.p));
+    if(!c.length)break;
+    c.sort((a,b)=>b.l.e*b.l.avl-a.l.e*a.l.avl);const x=c[0],y={...x,ir:true,w:{...x.w,slot:'IR'}};
+    E=E.map(e=>e===x?y:e);toIR.push(x.n);
+  }
+  while(nonIR(E)>cap){
+    const est=e=>T.lossL[e.n]!=null?T.lossL[e.n]:(extra[e.n]!=null?extra[e.n]:0);
+    const c=E.filter(e=>!e.ir&&!prot.has(e.n)).sort((a,b)=>est(a)-est(b)).slice(0,3);
+    if(!c.length)break;
+    let best=null;for(const e of c){const E2=E.filter(x=>x!==e),v=tvL(E2);if(!best||v>best.v)best={e,v,E2}}
+    drops.push(best.e);E=best.E2;
+  }
+  while(nonIR(E)<T.n0){
+    const have=new Set(E.map(e=>e.n)),b0=tvL(E);let best=null;
+    for(const x of T.rg){if(have.has(x.f.n))continue;const v=tvL(E.concat([x.f]));if(!best||v>best.v)best={f:x.f,v}}
+    if(!best||best.v-b0<0.05)break;
+    adds.push(best.f);E=E.concat([best.f]);
+  }
+  return {E,drops,adds,toIR,bad:nonIR(E)>cap};
+}
+/* qué tan justo lo ve él: lo que recibe (lo mío) entre lo que da (lo suyo), por tres criterios */
+function trRho(G,Q){
+  const o={s:0,r:0,m:0,min:9};
+  for(const v of ['s','r','m']){
+    let a=0,mn=1e9,b=0;
+    for(const e of G){const x=e.pv[v];a+=x;if(x<mn)mn=x}
+    if(G.length>Q.length)a-=0.25*mn;                    // si recibe más cuerpos de los que da, tiene que soltar a alguien: el último vale menos
+    for(const e of Q)b+=e.pv[v];
+    const r=b>0?a/b:9;o[v]=r;if(r<o.min)o.min=r;
+  }
+  return o;
+}
+const trSubsets=arr=>{const o=arr.map(x=>[x]);for(let i=0;i<arr.length;i++)for(let j=i+1;j<arr.length;j++)o.push([arr[i],arr[j]]);return o};
+function trProx(A,B,P,G,Q){
+  let myW=0,myL=0,frW=0,frL=0;
+  for(const q of Q){const a=P.qa[q.n];myW+=a.w;myL+=a.l;frW-=B.lossW[q.n];frL-=B.lossL[q.n]}
+  for(const g of G){const a=P.ga[g.n];frW+=a.w;frL+=a.l;myW-=A.lossW[g.n];myL-=A.lossL[g.n]}
+  let dd=Q.length-G.length;
+  if(dd>0){for(const c of A.cheap){if(dd<=0)break;if(G.some(g=>g.n===c.n))continue;myW-=c.w;myL-=c.l;dd--}}
+  else if(dd<0){for(let i=0;i<-dd&&i<A.rg.length;i++){myW+=A.rg[i].gW;myL+=A.rg[i].gL}}
+  let de=G.length-Q.length;
+  if(de>0){for(const c of B.cheap){if(de<=0)break;if(Q.some(q=>q.n===c.n))continue;frW-=c.w;frL-=c.l;de--}}
+  else if(de<0){for(let i=0;i<-de&&i<B.rg.length;i++){frW+=B.rg[i].gW;frL+=B.rg[i].gL}}
+  return {myW,myL,frW,frL};
+}
+const accLv=(rho,out)=>{let lv=rho>=1.03?3:rho>=0.98?2:rho>=0.93?1:0;return out?Math.max(0,lv-2):lv};   // si le doy a un lesionado, lo ve en ESPN: pesa mucho
+const pAcc=(lv,fL)=>Math.min(0.9,[0.08,0.3,0.55,0.8][lv]+(fL>0?0.1:0));                                 // chance estimada de que acepte
+const trOpp=fid=>{const H=trHor(),m=(S.op||{})[String(H.wkMu)];return m?m[String(S.me)]===fid:false};
+const trCont=fid=>stN(fid)<=3;
+
+/* evaluación exacta de un intercambio: tu roster y el suyo después del cambio (con quién suelta cada uno y a quién agregan) */
+function trEval(fid,Gn,Qn){
+  const C=trCache(),key=fid+'|'+[...Gn].sort().join(',')+'>'+[...Qn].sort().join(',');
+  if(C.ex.has(key))return C.ex.get(key);
+  const A=trTeam(S.me),B=trTeam(fid),P=trPair(fid),lim=trLim(),H=trHor();
+  const G=Gn.map(n=>A.by[n]),Q=Qn.map(n=>B.by[n]);
+  const Ea=A.E.filter(e=>!Gn.includes(e.n)).concat(Q.map(trIn)),exA={};Q.forEach(q=>exA[q.n]=P.qa[q.n].l);
+  const sa=trSettle(A,Ea,lim,st.prot,exA);
+  const Eb=B.E.filter(e=>!Qn.includes(e.n)).concat(G.map(trIn)),exB={};G.forEach(g=>exB[g.n]=P.ga[g.n].l);
+  const sb=trSettle(B,Eb,lim,new Set(),exB);
+  const r={key,fid,G:Gn,Q:Qn,gW:tvW(sa.E)-A.W,gL:tvL(sa.E)-A.L,fW:tvW(sb.E)-B.W,fL:tvL(sb.E)-B.L,
+    aDrops:sa.drops.map(e=>e.n),aAdds:sa.adds.map(e=>e.n),aIR:sa.toIR,bDrops:sb.drops.map(e=>e.n),bAdds:sb.adds.map(e=>e.n),bIR:sb.toIR,Ea:sa.E,Eb:sb.E,
+    bad:sa.bad||sb.bad,rho:trRho(G,Q),opp:trOpp(fid),cont:trCont(fid)};
+  r.gWn=r.gW*H.wkK;r.fWn=r.fW*H.wkK;r.comb=(r.gWn+r.gL)/2;
+  const fl=[];
+  for(const g of G)if(isOut(g.p))fl.push({k:'inj',n:g.n,t:g.n+' está fuera por lesión: tu amigo lo puede notar.'});
+  for(const g of G)if(g.p.inj==='DTD')fl.push({k:'dtd',n:g.n,t:g.n+' está día a día.'});
+  for(const g of G)if((g.p.gp||0)<8&&!isOut(g.p))fl.push({k:'gp',n:g.n,t:g.n+' lleva pocos partidos ('+(g.p.gp||0)+'): su promedio es poco confiable.'});
+  r.flags=fl;
+  r.acc=accLv(r.rho.min,G.some(g=>g.out));
+  r.pAcc=pAcc(r.acc,r.fL);
+  C.ex.set(key,r);return r;
+}
+/* ¿pasa los filtros de cada modo? y con qué puntaje se ordena (null = no pasa) */
+function trPass(r,mode,strict){
+  if(r.bad)return null;
+  const tol=TR_TOL[st.trd||'m'],E=TR_EPS;
+  if(mode==='w')return r.rho.min>=0.93&&r.gW>=E&&r.gL>=-2*E?(r.gW-(r.opp?r.fW:0))*r.pAcc:null;
+  if(mode==='l')return r.rho.min>=0.93&&r.gL>=E&&r.gWn>=-3*E?(r.gL-(r.cont?0.1*Math.max(0,r.fL):0))*r.pAcc:null;
+  if(mode==='d')return r.rho.min>=tol&&r.comb>=0.75*E&&r.gWn>=-E&&r.gL>=-E&&!r.flags.some(f=>f.k==='inj')?r.comb*r.pAcc*(r.flags.some(f=>f.k==='gp')?0.85:1):null;
+  if(mode==='p'){
+    const lo=strict?0.4*E:-0.2*E,wl=strict?-E:-2*E;
+    return r.rho.min>=0.93&&r.rho.m>=0.95&&r.rho.m<=1.08&&r.gL>=lo&&r.fL>=lo&&r.gWn>=wl&&r.fWn>=wl?Math.min(r.gL,r.fL)-0.5*Math.abs(r.gL-r.fL):null;
+  }
+  return null;
+}
+function trProxScore(H,mode,p,rho,opp,cont,out){
+  const wn=p.myW*H.wkK,tol=TR_TOL[st.trd||'m'],E=TR_EPS,pa=pAcc(accLv(rho.min,out),p.frL);
+  if(mode==='w')return rho.min<0.90||p.myL<-3*E?null:(p.myW-(opp?p.frW:0))*pa;
+  if(mode==='l')return rho.min<0.90||wn<-4*E?null:(p.myL-(cont?0.1*Math.max(0,p.frL):0))*pa;
+  if(mode==='d')return out||rho.min<tol-0.02||wn<-1.5*E||p.myL<-1.5*E?null:(wn+p.myL)/2*pa;
+  if(mode==='p')return rho.min<0.9||rho.m<0.93||rho.m>1.10||Math.min(p.myL,p.frL)<-0.5*E||Math.min(p.myW,p.frW)*H.wkK<-1.5*E?null:Math.min(p.myL,p.frL)-0.5*Math.abs(p.myL-p.frL);
+  return null;
+}
+/* candidatos baratos (sin armar alineaciones nuevas): los mejores por modo y compañero */
+function trCands(mode){
+  const C=trCache(),A=trTeam(S.me),out=[],fmt=st.trs||'';
+  if(!C.sub.give)C.sub.give=trSubsets(A.E.filter(e=>!st.prot.has(e.n)));
+  for(const t of S.teams){
+    if(t.id===S.me)continue;
+    const B=trTeam(t.id),P=trPair(t.id),opp=trOpp(t.id),cont=trCont(t.id),list=[],H=trHor();
+    if(!C.sub[t.id])C.sub[t.id]=trSubsets(B.E);
+    for(const G of C.sub.give)for(const Q of C.sub[t.id]){
+      if(fmt&&(G.length!==+fmt[0]||Q.length!==+fmt[1]))continue;
+      const rho=trRho(G,Q);
+      if(rho.min<0.88)continue;
+      const sc0=trProxScore(H,mode,trProx(A,B,P,G,Q),rho,opp,cont,G[0].out||(G.length>1&&G[1].out));
+      if(sc0==null)continue;
+      list.push({fid:t.id,G,Q,sc:sc0});
+    }
+    list.sort((a,b)=>b.sc-a.sc);
+    out.push(...diversify(list,TR_PER,x=>x.G.map(e=>e.n),x=>x.Q.map(e=>e.n),3).map(x=>({fid:x.fid,G:x.G.map(e=>e.n),Q:x.Q.map(e=>e.n),sc:x.sc})));
+  }
+  return out;
+}
+function diversify(list,max,fg,fq,cap){
+  const cg={},cq={},res=[];
+  for(const x of list){
+    if(res.length>=max)break;
+    const g=fg(x),q=fq(x);
+    if(g.some(n=>(cg[n]||0)>=cap)||q.some(n=>(cq[n]||0)>=cap))continue;
+    g.forEach(n=>cg[n]=(cg[n]||0)+1);q.forEach(n=>cq[n]=(cq[n]||0)+1);res.push(x);
+  }
+  return res;
+}
+function trFinish(mode,cands){
+  const ev=cands.map(c=>trEval(c.fid,c.G,c.Q)),L=[];
+  for(const r of ev){const s=trPass(r,mode,true);if(s!=null)L.push({r,s})}
+  if(mode==='p'&&L.length<3){for(const r of ev){if(L.some(x=>x.r===r))continue;const s=trPass(r,mode,false);if(s!=null)L.push({r,s,loose:true})}}
+  L.sort((a,b)=>(!!a.loose-!!b.loose)||b.s-a.s);
+  const byF={},out=[];                              // variedad dentro de cada compañero: no repetir el mismo jugador más de 2 veces
+  for(const x of L)(byF[x.r.fid]=byF[x.r.fid]||[]).push(x);
+  for(const f in byF)out.push(...diversify(byF[f],6,x=>x.r.G,x=>x.r.Q,2));
+  out.sort((a,b)=>(!!a.loose-!!b.loose)||b.s-a.s);
+  return {list:out.slice(0,TR_KEEP).map(x=>({...x.r,score:x.s,loose:!!x.loose})),n:cands.length};
+}
+const trResKey=mode=>mode+'|'+(mode==='d'?(st.trd||'m'):'')+'|'+(st.trs||'');
+function trRankSync(mode){
+  const C=trCache(),k=trResKey(mode);if(C.res[k])return C.res[k];
+  return C.res[k]=trFinish(mode,trCands(mode));
+}
+/* versión por pedazos para no congelar el celular */
+function trRankAsync(mode,cb){
+  const C=trCache(),k=trResKey(mode);if(C.res[k]){cb();return}
+  const j=C.job[k];if(j&&!j.done)return;
+  const job=C.job[k]={i:0,n:0,done:false,pct:0,cands:null};
+  const now=()=>typeof performance!=='undefined'?performance.now():Date.now();
+  const step=()=>{
+    if(_tc!==C)return;                               // los datos cambiaron: este cálculo ya no sirve
+    try{
+      if(!job.cands){job.cands=trCands(mode);job.n=job.cands.length;setTimeout(step,0);return}
+      const t0=now();
+      while(job.i<job.n&&now()-t0<35){const c=job.cands[job.i++];trEval(c.fid,c.G,c.Q)}
+      job.pct=job.n?job.i/job.n:1;
+      if(job.i<job.n){const e=document.getElementById('trpct');if(e)e.textContent=Math.round(job.pct*100)+'%';setTimeout(step,0);return}
+      C.res[k]=trFinish(mode,job.cands);job.done=true;cb();
+    }catch(err){job.done=true;job.err=String(err&&err.message||err);cb()}
+  };
+  setTimeout(step,30);
+}
+/* contraofertas: variantes de una oferta que a ti te dejan mejor y que a él le siguen pareciendo razonables */
+function trVariants(fid,G,Q){
+  const A=trTeam(S.me),B=trTeam(fid),give=A.E.map(e=>e.n).filter(n=>!st.prot.has(n)||G.includes(n)),get=B.E.map(e=>e.n),out=[];
+  const add=(g,q,txt)=>{if(!g.length||!q.length||g.length>2||q.length>2)return;out.push({G:g,Q:q,txt})};
+  if(Q.length<2)for(const n of get)if(!Q.includes(n))add(G,[...Q,n],{k:'addq',n});
+  for(const q of Q)for(const n of get)if(!Q.includes(n))add(G,Q.map(x=>x===q?n:x),{k:'swq',n,o:q});
+  for(const g of G)for(const n of give)if(!G.includes(n))add(G.map(x=>x===g?n:x),Q,{k:'swg',n,o:g});
+  if(G.length===2)for(const g of G)add(G.filter(x=>x!==g),Q,{k:'rmg',n:g});
+  if(Q.length===2)for(const q of Q)add(G,Q.filter(x=>x!==q),{k:'rmq',n:q});
+  return out;
+}
+function trCounters(fid,G,Q){                   // se prefiltra con la estimación barata y solo los mejores pasan al cálculo exacto
+  const A=trTeam(S.me),P=trPair(fid),B=trTeam(fid),H=trHor();
+  return trVariants(fid,G,Q).map(v=>{const g=v.G.map(n=>A.by[n]),q=v.Q.map(n=>B.by[n]),rho=trRho(g,q),p=trProx(A,B,P,g,q);return {v,rho,s:(p.myW*H.wkK+p.myL)/2}})
+    .filter(x=>x.rho.min>=0.93).sort((a,b)=>b.s-a.s).slice(0,18).map(x=>x.v);
+}
+function trCounterRes(fid,base,variants){
+  const rs=variants.map(v=>({v,r:trEval(fid,v.G,v.Q)})).filter(x=>!x.r.bad&&x.r.rho.min>=0.93&&x.r.comb>base.comb+0.5*TR_EPS&&x.r.gL>=base.gL-0.25*TR_EPS);
+  rs.sort((a,b)=>b.r.comb-a.r.comb);
+  return diversify(rs.map(x=>({...x,G:x.r.G,Q:x.r.Q})),3,x=>x.G,x=>x.Q,2);
+}
+
+/* búsqueda por jugador: dir 'q' = me ofrecen a ... (fixed = jugadores del amigo fid) y busco qué darle de mi roster;
+   dir 'g' = yo doy a ... (fixed = mis jugadores) y busco qué me pueden ofrecer (de fid, o de cualquiera si fid=0) */
+function trFind(dir,fid,fixed,mode){
+  const C=trCache(),k=dir+'|'+fid+'|'+fixed.join(',')+'|'+mode+'|'+(mode==='d'?(st.trd||'m'):'');
+  C.fnd=C.fnd||{};if(C.fnd[k])return C.fnd[k];
+  const A=trTeam(S.me),H=trHor(),tol=mode==='d'?TR_TOL[st.trd||'m']:0.93,pre=[];let best=0;
+  const fids=dir==='q'?[fid]:(fid?[fid]:S.teams.filter(t=>t.id!==S.me).map(t=>t.id));
+  for(const f of fids){
+    const B=trTeam(f),P=trPair(f),opp=trOpp(f),fx=fixed.map(n=>(dir==='q'?B:A).by[n]);
+    if(!fx.length||fx.some(x=>!x))continue;
+    const subs=dir==='q'?trSubsets(A.E.filter(e=>!st.prot.has(e.n))):trSubsets(B.E),cand=[];
+    for(const s of subs){
+      const G=dir==='q'?s:fx,Q=dir==='q'?fx:s,rho=trRho(G,Q);
+      if(rho.min>best)best=rho.min;
+      if(rho.min<0.88)continue;
+      const p=trProx(A,B,P,G,Q),pa=pAcc(accLv(rho.min,G.some(g=>g.out)),p.frL);
+      const g=mode==='w'?p.myW-(opp?p.frW:0):mode==='l'?p.myL:(p.myW*H.wkK+p.myL)/2;
+      cand.push({G:G.map(e=>e.n),Q:Q.map(e=>e.n),s:g>=0?g*pa:g});
+    }
+    cand.sort((a,b)=>b.s-a.s);
+    for(const c of cand.slice(0,16))pre.push({f,G:c.G,Q:c.Q});
+  }
+  const L=[];
+  for(const c of pre){
+    const r=trEval(c.f,c.G,c.Q);
+    if(r.bad||r.rho.min<tol)continue;
+    if(mode==='d'&&r.flags.some(x=>x.k==='inj'))continue;
+    const g=mode==='w'?r.gW-(r.opp?r.fW:0):mode==='l'?r.gL:r.comb;
+    L.push({r,g,s:g>=0?g*r.pAcc:g});
+  }
+  L.sort((a,b)=>b.s-a.s);
+  const out=diversify(L,8,x=>dir==='q'?x.r.G:[],x=>dir==='g'?x.r.Q:[],2);
+  return C.fnd[k]={list:out.map(x=>({...x.r,score:x.s,gain:x.g})),n:pre.length,best};
+}
+
+
+/* ---------- pestaña Trades: pantalla ---------- */
+const trSg=x=>{const v=Math.round(x);return v===0?'0':(v>0?'+':'−')+Math.abs(v)};
+const trName=id=>tn(team(id));
+const trJoin=a=>a.map(n=>`<b>${esc(n)}</b>`).join(' + ');
+const trGames=(p,days)=>days.reduce((a,d)=>a+(game(p.t,d)?1:0),0);
+function trSaved(){return Array.isArray(PREF.offers)?PREF.offers:[]}
+function trSaveList(a){guardaPref('offers',a.slice(0,30))}
+const trIso=()=>todayKey();
+function trRules(){
+  const t=S.tr,parts=[];
+  if(t&&t.dl){
+    const [y,m,d]=t.dl.split('-').map(Number),late=trIso()>t.dl;
+    parts.push(late?`<b>Ya pasó la fecha límite de intercambios (${d} ${MO[m-1]}).</b> Revisa en ESPN si todavía se puede.`:`Fecha límite de intercambios: ${d} ${MO[m-1]}.`);
+  }
+  if(t&&t.rev!=null)parts.push(`Revisión de la liga: ${t.rev} h${t.veto!=null?` · vetos para cancelar: ${t.veto}`:''}.`);
+  const T=trStart();
+  if(T.rev&&T.first)parts.push(`Un intercambio que se acepte hoy se ejecutaría como pronto el ${esc(trWhen(T.exec))}, así que solo cuento los partidos desde el ${dl(T.first).toLowerCase()}.`);
+  if(!parts.length)parts.push('Todavía no tengo las reglas de intercambio de tu liga (fecha límite y revisión): confírmalas en ESPN. Tu roster es de '+trLim()+' jugadores.');
+  return parts.join(' ');
+}
+/* una frase con la razón principal de un intercambio */
+function trOne(r){
+  const H=trHor(),A=trTeam(S.me),B=trTeam(r.fid),G=r.G.map(n=>A.by[n]),Q=r.Q.map(n=>B.by[n]),out=[];
+  const gg=G.reduce((a,e)=>a+trGames(e.p,H.wk),0),gq=Q.reduce((a,e)=>a+trGames(e.p,H.wk),0);
+  const qa=Q.reduce((a,e)=>a+e.l.e,0)/Q.length,ga=G.reduce((a,e)=>a+e.l.e,0)/G.length;
+  if(r.aAdds.length&&Q.length<G.length)out.push(`liberas un lugar y lo llenas con ${esc(r.aAdds[0])}`);
+  else if(Q.length>G.length)out.push('te llegan más jugadores que activos das');
+  if(r.aIR.length)out.push(`${esc(r.aIR[0])} pasa a IR y libera un lugar`);
+  if(gq-gg>=2)out.push(`juegan ${gq-gg} partidos más ${H.wkLab}`);
+  else if(gg-gq>=2)out.push(`juegan ${gg-gq} partidos menos ${H.wkLab}`);
+  if(qa-ga>=2)out.push(`lo que recibes rinde ${f1(qa-ga)} más por partido`);
+  else if(ga-qa>=2)out.push(`lo que das rinde ${f1(ga-qa)} más por partido`);
+  return out.length?out.slice(0,2).join(' · ').replace(/^./,c=>c.toUpperCase()):'Mejora el encaje de tu alineación completa.';
+}
+function trRow(r,mode){
+  const f=trName(r.fid);
+  const first=mode==='w'?r.gW:mode==='l'?r.gL:mode==='p'?Math.min(r.gL,r.fL):r.comb;
+  const lab=mode==='w'?'esta semana':mode==='l'?'por semana':mode==='p'?'los dos, por semana':'por semana';
+  const pill=`<span class="pill ${r.acc>=2?'good':'amber'}">Aceptación ${TR_ACC[r.acc].toLowerCase()}</span>`;
+  const risk=r.flags.some(x=>x.k==='inj')?'<span class="pill amber">Lesionado</span>':r.flags.some(x=>x.k==='gp')?'<span class="pill amber">Pocos partidos</span>':'';
+  const opp=r.opp?'<span class="pill amber">Es tu rival</span>':'';
+  return `<div class="item tap" data-tr="${esc(r.key)}"><div class="grow">
+    <div class="note" style="margin-bottom:2px"><b>${esc(f)}</b></div>
+    <div class="nm" style="font-weight:600;font-size:14.5px">Das: ${r.G.map(esc).join(' + ')}</div>
+    <div class="nm" style="font-weight:600;font-size:14.5px">Recibes: ${r.Q.map(esc).join(' + ')}</div>
+    <div class="meta">${trOne(r)}</div>
+    <div class="meta">Tú: semana ${trSg(r.gW)} · largo ${trSg(r.gL)}/sem · ${esc(f)}: ${trSg(r.fW)} · ${trSg(r.fL)}/sem</div>
+    <div style="margin-top:4px">${pill} ${risk} ${opp}</div></div>
+    <div style="text-align:right;min-width:58px"><div class="val">${trSg(first)}</div><div class="note">${lab}</div></div><div class="chev">›</div></div>`;
+}
+const TR_DESC={
+  w:()=>{const H=trHor();return `Lo que más te suma en ${H.wkLab} (${rng(H.wk[0],H.wk[H.wk.length-1])}). Se mide tu alineación completa de los dos equipos, no solo el jugador: partidos, posiciones y a quién tendrías que soltar. Ordenado por lo que ganas multiplicado por la chance de que acepte. No muestro cambios que te dañen más de ${2*TR_EPS} pts por semana a largo plazo.`},
+  l:()=>`Lo que más te suma por semana de aquí a fin de temporada: el mismo promedio por partido que usa toda la app, por la parte de la temporada que se espera que juegue cada quien. El calendario es el de las próximas 2 semanas, que es lo único que conozco.`,
+  d:()=>`Cambios que a tu amigo le parecen justos (por promedio de temporada, por proyección de ESPN y por mezcla) pero que a ti te convienen más. No incluyo lesionados que él puede ver en ESPN. Elige qué tan justo debe verse para él:`,
+  p:()=>`Cambios donde los dos mejoran de verdad (en puntos de alineación) y que además se ven justos por nombre y promedio.`
+};
+const TR_EMPTY={
+  w:`No encontré un intercambio que te sume al menos ${TR_EPS} pts esta semana y que tu amigo vea razonable.`,
+  l:`No encontré un intercambio que te sume al menos ${TR_EPS} pts por semana a largo plazo y que tu amigo vea razonable.`,
+  d:`No encontré cambios que se vean parejos para tu amigo y que te convengan. Prueba con la discreción “Máxima” o con el modo Esta semana.`,
+  p:`No encontré cambios donde los dos mejoren.`
+};
+function trWhen(ms){
+  if(!ms)return '';
+  try{return new Date(ms).toLocaleString('es-MX',{timeZone:'America/New_York',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).replace(',','')+' (hora del este)'}catch(_){return ''}
+}
+const trSide=(mv,fr)=>mv.filter(m=>m.fr===fr).map(m=>m.n);
+function trPendLines(x){
+  const fids=[...new Set(x.mv.map(m=>m.fr))];
+  return fids.map(f=>`<b>${esc(trName(f))}</b> da ${trSide(x.mv,f).map(esc).join(' + ')}`).join(' · ');
+}
+const trSinDias=()=>!trHor().wk.length;
+function trPendCard(full){                        // aviso de trades en revisión; con interruptor solo en la pestaña Trades
+  const P=trPend();if(!P.acc.length&&!P.prop.length)return '';
+  const t=S.tr||{},on=st.trp!=='0';
+  const acc=P.acc.map(x=>`<div class="item"><div class="grow"><div class="nm" style="font-size:14.5px;font-weight:600">${trPendLines(x)}</div><div class="meta">Aceptado por los dos, en revisión.${x.pd?` ESPN lo ejecuta el ${esc(trWhen(x.pd))}.`:''}${t.veto?` Se cancela si ${t.veto} compañeros lo vetan.`:''}</div></div></div>`).join('');
+  const prop=P.prop.map(x=>`<div class="item"><div class="grow"><div class="nm" style="font-size:14.5px;font-weight:600">${trPendLines(x)}</div><div class="meta">Propuesto, todavía sin aceptar. No lo cuento.</div></div></div>`).join('');
+  const sw=full&&P.acc.length?`<div class="chips" style="margin-top:10px"><button class="chip sm ${on?'on':''}" data-trp="1">Contarlo como hecho</button><button class="chip sm ${on?'':'on'}" data-trp="0">Como está hoy en ESPN</button></div><div class="note" style="margin-top:8px">${on?'Los rosters de Trades ya incluyen este intercambio. Los demás apartados siguen mostrando lo que ESPN tiene hoy.':'Trades usa los rosters tal como están hoy en ESPN.'}</div>`:'';
+  return `<div class="glass card"><h3>${P.acc.length?'Intercambios en revisión':'Intercambios propuestos'}</h3><div class="note" style="margin:6px 0 4px">ESPN no mueve a los jugadores hasta que termina la revisión de la liga (${t.rev?t.rev+' h':'unas horas'}). Por eso el roster tarda en cambiar.</div>${acc}${prop}${sw}</div>`;
+}
+function tradesView(){
+  trTouch();
+  const mode=st.trm||'w',chips=TR_MODES.map(([k,l])=>`<button class="chip ${mode===k?'on':''}" data-trm="${k}">${l}</button>`).join('');
+  const head=`<div class="glass card"><h3>Trades</h3><div class="note" style="margin:6px 0 10px">Intercambios con tus compañeros: 1 a 1, 1 a 2, 2 a 1 o 2 a 2. ${trRules()}</div><div class="chips">${chips}</div></div>`;
+  if(trSinDias())return head+trPendCard(true)+`<div class="glass card"><div class="note">No veo partidos en el calendario después de la revisión de la liga, así que no puedo medir intercambios todavía.</div></div>`;
+  if(mode==='o')return head+trPendCard(true)+offerView();
+  const fr=`<button class="chip ${!st.trf?'on':''}" data-trf="0">Todos</button>`+S.teams.filter(t=>t.id!==S.me).map(t=>`<button class="chip ${st.trf===t.id?'on':''}" data-trf="${t.id}">${esc(tn(t))}</button>`).join('');
+  const dsc=mode==='d'?`<div class="chips" style="margin-top:8px">${[['s','Muy discreta'],['m','Moderada'],['x','Máxima']].map(([k,l])=>`<button class="chip ${(st.trd||'m')===k?'on':''}" data-trd="${k}">${l}</button>`).join('')}</div>`:'';
+  const fm=`<div class="note" style="margin:12px 0 6px">Formato: tú das X y recibes Y</div><div class="chips">${[['','Todos'],['11','1 a 1'],['12','1 a 2'],['21','2 a 1'],['22','2 a 2']].map(([k,l])=>`<button class="chip sm ${(st.trs||'')===k?'on':''}" data-trs="${k}">${l}</button>`).join('')}</div>`;
+  const top=`<div class="glass card"><h3>${esc(TR_MODES.find(x=>x[0]===mode)[1])}</h3><div class="note" style="margin:6px 0 10px">${TR_DESC[mode]()}</div>${dsc}${fm}<div class="note" style="margin:12px 0 6px">Compañero</div><div class="chips sc">${fr}</div></div>`;
+  const C=trCache(),k=trResKey(mode),job=C.job[k];
+  if(!C.res[k]){
+    if(job&&job.err)return head+top+`<div class="glass card"><div class="note">No pude calcular los intercambios (${esc(job.err)}). Recarga con ↻.</div></div>`;
+    clearTimeout(window.__tr);window.__tr=setTimeout(()=>trRankAsync(mode,()=>{if(st.tab==='trade'&&(st.trm||'w')===mode)render()}),40);
+    return head+trPendCard(true)+top+`<div class="glass card"><div class="note">Buscando intercambios con tus 5 compañeros… <span id="trpct">${job?Math.round((job.pct||0)*100)+'%':''}</span></div></div>`;
+  }
+  const R=C.res[k],list=R.list.filter(x=>!st.trf||x.fid===st.trf).slice(0,10);
+  const fx=st.trs?(st.trs==='12'?' Recibir 2 jugadores por 1 casi nunca se le ve justo a tu amigo (te da más cuerpos y más talento) y tu roster está lleno, por eso salen pocos o ninguno.':` No hay propuestas con ese formato (${st.trs[0]} a ${st.trs[1]}).`)+' Prueba otro formato o “Todos”.':'';
+  const body=list.length?list.map(r=>trRow(r,mode)).join(''):`<div class="note" style="padding:8px 0">${TR_EMPTY[mode]}${fx}</div>`;
+  const loose=mode==='p'&&list.some(x=>x.loose)?`<div class="note" style="margin-top:8px">Hay pocos cambios donde los dos mejoran claramente; los últimos son “casi parejos”.</div>`:'';
+  return head+trPendCard(true)+top+`<div class="glass card"><h3>Propuestas</h3><div class="note" style="margin:6px 0 4px">Toca una para ver el desglose. “Aceptación” es una estimación de cómo se ve en números, no de cómo piensa cada amigo. Revisé ${R.n} propuestas finalistas de miles de combinaciones. No cuenta lo que ya podrías ganar con agentes libres.</div>${body}${loose}</div>`;
+}
+
+/* ---------- desglose de un intercambio (sirve para la hoja y para Mis ofertas) ---------- */
+function trWhy(r){
+  const H=trHor(),A=trTeam(S.me),B=trTeam(r.fid),G=r.G.map(n=>A.by[n]),Q=r.Q.map(n=>B.by[n]),b=[],f=trName(r.fid);
+  const gm=e=>{const g=trGames(e.p,H.wk);return `${g} ${g===1?'partido':'partidos'} ${H.wkLab}`};
+  b.push(`Tu mejor alineación pasa de ≈${f0(A.W)} a ≈${f0(A.W+r.gW)} pts en ${H.wkLab} (${trSg(r.gW)}) y suma ${trSg(r.gL)} pts por semana a largo plazo.`);
+  for(const e of Q)b.push(`Recibes a <b>${esc(e.n)}</b>: ≈${f1(e.w.e)} pts por partido, ${gm(e)}.${isOut(e.p)?' Está fuera por lesión: esta semana no suma.':e.p.inj==='DTD'?' Está día a día.':''}`);
+  for(const e of G)b.push(`Das a <b>${esc(e.n)}</b>: ≈${f1(e.w.e)} pts por partido, ${gm(e)}.${isOut(e.p)?' Está fuera por lesión.':''}`);
+  if(r.aIR.length)b.push(`<b>${esc(r.aIR.join(', '))}</b> pasa a tu espacio de IR y libera un lugar de tu roster.`);
+  if(r.aDrops.length)b.push(`Tu roster queda lleno: tendrías que soltar a <b>${esc(r.aDrops.join(', '))}</b> (es a quien menos pierdes).`);
+  if(r.aAdds.length)b.push(`Te queda un lugar libre: lo cuento llenado con <b>${esc(r.aAdds.join(', '))}</b>, el mejor agente libre que sume.`);
+  if(r.opp)b.push(`<b>${esc(f)} es tu rival ${H.wkLab}</b>: lo que él gane te lo quita en el marcador, y ya está restado del puntaje de “esta semana”.`);
+  else if(r.cont&&r.fL>0)b.push(`${esc(f)} va entre los primeros de la tabla: lo que gana lo acerca a ti.`);
+  return b;
+}
+function trSeen(r){
+  const A=trTeam(S.me),B=trTeam(r.fid),G=r.G.map(n=>A.by[n]),Q=r.Q.map(n=>B.by[n]),f=trName(r.fid);
+  const sum=(L,fn)=>L.reduce((a,e)=>a+fn(e.p),0);
+  const rows=[['Promedio de la temporada',p=>p.s!=null?p.s:p.e],['Proyección de ESPN',p=>p.pr!=null?p.pr:(p.s!=null?p.s:p.e)]].map(([l,fn])=>{
+    const a=sum(G,fn),b=sum(Q,fn),pc=b>0?(a/b-1)*100:0;
+    return `<tr><td style="text-align:left">${l}</td><td>${f1(a)}</td><td>${f1(b)}</td><td class="y">${pc>=0?'+':'−'}${Math.abs(Math.round(pc))}%</td></tr>`}).join('');
+  const pc=Math.round((r.rho.min-1)*100);
+  return `<div class="note" style="margin:6px 0 8px">Así lo ve ${esc(f)} si solo mira nombre y promedio (no ve lesiones ni calendario). “Recibe” es lo que tú das; “Da”, lo que él te da. “Se ve” es cuánto más o menos recibe de lo que da.</div>
+    <div class="scroll"><table class="wk"><tr><th style="text-align:left">Criterio</th><th>Recibe</th><th>Da</th><th>Se ve</th></tr>${rows}<tr><td style="text-align:left">En conjunto*</td><td></td><td></td><td class="y">${pc>=0?'+':'−'}${Math.abs(pc)}%</td></tr></table></div>
+    <div class="note" style="margin-top:6px">*En el peor de los tres criterios, contando que los estrellas valen más que dos buenos y que recibir más jugadores de los que da lo obliga a soltar a alguien.</div>
+    <div class="row" style="margin-top:10px"><span class="pill ${r.acc>=2?'good':'amber'}">Aceptación estimada: ${TR_ACC[r.acc].toLowerCase()}</span></div>
+    <div class="note" style="margin-top:8px">Lo que realmente le cambia a ${esc(f)}: ${trSg(r.fW)} pts ${trHor().wkLab} y ${trSg(r.fL)} por semana a largo plazo.${r.bDrops.length?` Tendría que soltar a ${esc(r.bDrops.join(', '))}.`:''}${r.bAdds.length?` Le queda un lugar libre y lo llenaría con ${esc(r.bAdds.join(', '))}.`:''}${r.bIR.length?` ${esc(r.bIR.join(', '))} pasaría a su IR.`:''}</div>`;
+}
+function trPitch(r){
+  const A=trTeam(S.me),B=trTeam(r.fid),G=r.G.map(n=>A.by[n]),Q=r.Q.map(n=>B.by[n]),f=trName(r.fid),H=trHor();
+  const jn=a=>a.length>1?a.slice(0,-1).join(', ')+' y '+a[a.length-1]:a[0];
+  const s=L=>L.reduce((a,e)=>a+(e.p.s!=null?e.p.s:e.p.e),0),ps=[];
+  ps.push(`Oye ${f}, ¿qué tal si cambiamos? Tú me das ${jn(r.Q)} y yo te doy ${jn(r.G)}.`);
+  if(G.length===Q.length&&s(G)>s(Q))ps.push(`${jn(r.G)} ${G.length>1?'juntos promedian':'promedia'} ${f1(s(G))} pts por partido en la temporada contra ${f1(s(Q))} ${Q.length>1?'de los que me das':'de lo que me das'}.`);
+  else if(G.length>Q.length)ps.push(`Te doy más jugadores para que tengas más profundidad.`);
+  if(r.fW>=TR_EPS)ps.push(`Según mis cuentas te sube ≈${f0(r.fW)} pts ${H.wkLab}.`);
+  return ps.join(' ');
+}
+function trDetail(r,key){
+  const H=trHor(),A=trTeam(S.me),f=trName(r.fid);
+  const days=H.wk.map(d=>{const a=fastDay(A.E.map(e=>e.w),d),b=fastDay(r.Ea.map(e=>e.w),d);return `<tr><td style="text-align:left">${dl(d)}</td><td>${f0(a)}</td><td>${f0(b)}</td><td class="y">${trSg(b-a)}</td></tr>`}).join('');
+  const warn=[...r.flags.map(x=>x.t)];
+  for(const n of r.G)if(st.prot.has(n))warn.push(`${n} es uno de tus intocables.`);
+  if(r.bad)warn.push('Después del cambio tu roster no cabe y no hay a quién soltar sin tocar tus intocables.');
+  const pitch=trPitch(r);
+  return `<div class="glass card"><h3>Por qué</h3><ul class="why">${trWhy(r).map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    ${warn.length?`<div class="glass card"><h3>Ojo</h3><ul class="why">${warn.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+    <div class="glass card"><h3>Cómo lo ve ${esc(f)}</h3>${trSeen(r)}</div>
+    <div class="glass card"><h3>Día por día</h3><div class="note" style="margin:6px 0 8px">Puntos esperados de tu mejor alineación en ${H.wkLab}, sin el cambio y con el cambio.</div><div class="scroll"><table class="wk"><tr><th style="text-align:left">Día</th><th>Sin</th><th>Con</th><th>Dif.</th></tr>${days}</table></div></div>
+    <div class="glass card"><h3>Cómo proponérselo</h3><div class="note" style="margin:6px 0 8px">Solo usa datos reales de los jugadores. Cámbialo a tu estilo.</div><div id="trpitch" style="user-select:all;-webkit-user-select:all;font-size:14.5px;line-height:1.4">${esc(pitch)}</div><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="chip" data-tcopy="1">Copiar mensaje</button><button class="chip" data-tload="${esc(key)}">Ajustar en Mis ofertas</button></div></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap">${[...r.G,...r.Q].map(n=>`<button class="chip" data-pl="${esc(n)}">Ver a ${esc(n)}</button>`).join('')}</div>`;
+}
+function tradeSheet(key){
+  const C=trCache();let r=C.ex.get(key);
+  if(!r){const i=key.indexOf('|'),j=key.indexOf('>');r=trEval(Number(key.slice(0,i)),key.slice(i+1,j).split(',').filter(Boolean),key.slice(j+1).split(',').filter(Boolean))}
+  const H=trHor(),f=trName(r.fid),A=trTeam(S.me),B=trTeam(r.fid);
+  const side=(L,T,t)=>L.map(n=>{const e=T.by[n],p=e.p;return `<div class="row" style="gap:10px;margin-top:8px" data-pl="${esc(n)}">${av(p,'sm')}<div class="grow"><div class="nm">${esc(n)} ${badge(p.inj)}</div><div class="meta">${p.t} · ${esc(p.pos)} · prom ${f1(p.s)} · ${f0(p.mn)} min</div></div></div>`}).join('');
+  return `<div class="glass card"><h3>Intercambio con ${esc(f)}</h3>
+    <div class="note" style="margin-top:8px">Tú das</div>${side(r.G,A)}
+    <div class="note" style="margin-top:14px">Recibes</div>${side(r.Q,B)}
+    <div class="hero" style="margin-top:14px"><div class="stat"><div class="lab">${H.wkLab.replace(/^./,c=>c.toUpperCase())}</div><div class="big">${trSg(r.gW)}</div><div class="note">pts esperados</div></div><div class="stat"><div class="lab">Largo plazo</div><div class="big">${trSg(r.gL)}</div><div class="note">pts por semana</div></div></div></div>`+trDetail(r,key);
+}
+
+/* ---------- Mis ofertas: meto lo que me proponen y lo analizo ---------- */
+function trVerdict(r){
+  const H=trHor(),E=TR_EPS,w=r.gWn,l=r.gL,sw=w>=E?1:w<=-E?-1:0,sl=l>=E?1:l<=-E?-1:0;
+  if(r.bad)return {t:'bad',h:'No se puede hacer así.',s:'Después del cambio tu roster no cabe en el límite y no tienes a quién soltar sin tocar a tus intocables.'};
+  if(sl>0&&sw>=0)return {t:'good',h:'Acéptala.',s:`Te suma ${f0(l)} pts por semana a largo plazo${sw>0?` y ${f0(r.gW)} en ${H.wkLab}`:' y esta semana no te cuesta'}.`};
+  if(sl>0)return {t:'mid',h:`Te conviene a largo plazo, pero ${H.wkLab} pierdes ${f0(-r.gW)}.`,s:`A largo plazo ganas ${f0(l)} pts por semana. Acéptala si puedes aguantar esa semana${r.opp?' (ojo: es tu rival)':''}.`};
+  if(sl===0&&sw>0)return {t:'good',h:`Te ayuda ${H.wkLab} y a largo plazo queda igual.`,s:`Suma ${f0(r.gW)} pts en ${H.wkLab} sin cambiar tu futuro. Es una buena jugada si el rival no es el que más sube.`};
+  if(sl<0&&sw>0)return {t:'bad',h:'Solo te sirve esta semana.',s:`Ganas ${f0(r.gW)} en ${H.wkLab}, pero pierdes ${f0(-l)} pts por semana a largo plazo. Yo no la aceptaría.`};
+  if(sl===0&&sw===0)return {t:'mid',h:'Es casi parejo.',s:`Cambia menos de ${E} pts por semana para ti. Acéptala solo si te gusta uno de los jugadores o te llena una necesidad.`};
+  if(sl===0&&sw<0)return {t:'mid',h:`Te cuesta ${H.wkLab} (${f0(-r.gW)}) y a largo plazo queda igual.`,s:'No hay razón para aceptarla si no te llena una necesidad.'};
+  return {t:'bad',h:'Recházala.',s:`Pierdes ${f0(-l)} pts por semana a largo plazo${sw<0?` y ${f0(-r.gW)} en ${H.wkLab}`:''}.`};
+}
+function offerMine(){
+  const o=st.tro||(st.tro={f:0,g:[],q:[]}),A=trTeam(S.me);
+  const frs=S.teams.filter(t=>t.id!==S.me);
+  if(!o.f||!frs.some(t=>t.id===o.f))o.f=frs[0].id;
+  const B=trTeam(o.f),ps=T=>[...T.E].sort((a,b)=>b.l.e-a.l.e);
+  o.g=o.g.filter(n=>A.by[n]);o.q=o.q.filter(n=>B.by[n]);
+  const chip=(e,att,on)=>`<button class="chip sm ${on?'on':''}" ${att}="${esc(e.n)}">${esc(e.n)}${st.prot.has(e.n)&&att==='data-og'?' 🔒':''}${e.out?' · fuera':''}</button>`;
+  const form=`<div class="glass card">@@BAR@@<h3>Mi oferta</h3><div class="note" style="margin:6px 0 10px">Mete lo que te propone un amigo, o lo que quieres proponer. Toca hasta 2 jugadores de cada lado. Los 🔒 son tus intocables: puedes evaluarlos, pero aviso.</div>
+    <div class="chips sc">${frs.map(t=>`<button class="chip ${o.f===t.id?'on':''}" data-trf2="${t.id}">${esc(tn(t))}</button>`).join('')}</div>
+    <div class="note" style="margin:12px 0 6px"><b>Tú das</b></div><div class="chips">${ps(A).map(e=>chip(e,'data-og',o.g.includes(e.n))).join('')}</div>
+    <div class="note" style="margin:12px 0 6px"><b>Recibes de ${esc(trName(o.f))}</b></div><div class="chips">${ps(B).map(e=>chip(e,'data-oq',o.q.includes(e.n))).join('')}</div></div>`;
+  let res='',bar='<div class="trbar"><div class="grow note">Elige jugadores de cada lado para ver el veredicto.</div></div>';
+  if(o.g.length&&o.q.length){
+    const r=trEval(o.f,o.g,o.q),v=trVerdict(r),H=trHor(),key=r.key,pr=r.G.filter(n=>st.prot.has(n)),rh=r.rho.min;
+    const fv=rh>=1.10?'por nombre y promedio le conviene bastante; es fácil que la acepte (o que él mismo la proponga).':rh>=0.97?'se ve parejo por nombre y promedio; es razonable que la acepte.':rh>=0.93?'se ve algo en su contra por nombre y promedio; puede pedirte un poco más.':'se ve claramente en su contra por nombre y promedio; difícilmente la acepte así.';
+    let cn=trCache().cnt||(trCache().cnt={});
+    if(!cn[key])cn[key]=trCounterRes(o.f,r,trCounters(o.f,o.g,o.q));
+    const txt=x=>{const t=x.v.txt;return t.k==='addq'?`Pídele además a <b>${esc(t.n)}</b>`:t.k==='swq'?`Pide a <b>${esc(t.n)}</b> en lugar de ${esc(t.o)}`:t.k==='swg'?`Da a <b>${esc(t.n)}</b> en lugar de ${esc(t.o)}`:t.k==='rmg'?`Da solo a ${trJoin(x.r.G)} (sin ${esc(t.n)})`:`Pide solo a ${trJoin(x.r.Q)} (sin ${esc(t.n)})`};
+    const ctr=cn[key].length?cn[key].map(x=>`<div class="item"><div class="grow"><div class="nm" style="font-weight:600">${txt(x)}</div><div class="meta">Tú: semana ${trSg(x.r.gW)} · largo ${trSg(x.r.gL)}/sem (antes ${trSg(r.gW)} · ${trSg(r.gL)}) · aceptación ${TR_ACC[x.r.acc].toLowerCase()}</div></div><button class="chip" data-tload="${esc(x.r.key)}">Probar</button></div>`).join(''):`<div class="note" style="padding:6px 0">No encontré una variante que te mejore y que a tu amigo le siga pareciendo razonable.</div>`;
+    const saved=trSaved().some(s=>s.key===key);
+    bar=`<div class="trbar"><div class="grow"><div class="note">${o.g.map(esc).join(' + ')} → ${o.q.map(esc).join(' + ')}</div><div style="font-size:14px;line-height:1.3"><b>${v.h}</b></div><div class="note">${H.wkLab.replace(/^./,c=>c.toUpperCase())} ${trSg(r.gW)} · largo plazo ${trSg(r.gL)}/sem</div></div><button class="chip sm on" data-tgo="1">Detalle ↓</button></div>`;
+    res=`<div class="glass card" id="trres"><h3>Veredicto</h3><div class="verdict"><b>${v.h}</b></div><div class="note" style="margin-top:6px">${v.s}</div>
+      ${pr.length?`<div class="note" style="margin-top:6px">Ojo: das a ${pr.map(esc).join(' y ')}, ${pr.length>1?'que son intocables tuyos':'uno de tus intocables'}.</div>`:''}
+      <div class="hero" style="margin-top:14px"><div class="stat"><div class="lab">${H.wkLab.replace(/^./,c=>c.toUpperCase())}</div><div class="big">${trSg(r.gW)}</div><div class="note">pts esperados</div></div><div class="stat"><div class="lab">Largo plazo</div><div class="big">${trSg(r.gL)}</div><div class="note">pts por semana</div></div></div>
+      <div class="note" style="margin-top:12px">Para ${esc(trName(o.f))}: ${fv}</div>
+      <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="chip" data-tsave="${esc(key)}">${saved?'Guardada ✓':'Guardar oferta'}</button></div></div>
+      <div class="glass card"><h3>Qué pedir para mejorarla</h3><div class="note" style="margin:6px 0 4px">Variantes que a ti te dejan mejor y que a ${esc(trName(o.f))} le siguen pareciendo razonables.</div>${ctr}</div>`+trDetail(r,key);
+  }else res=`<div class="glass card"><div class="note">Elige al menos un jugador de cada lado para ver el veredicto.</div></div>`;
+  const sv=trSaved();
+  const list=sv.length?`<div class="glass card"><h3>Ofertas guardadas</h3><div class="note" style="margin:6px 0 4px">Se guardan solo en este celular.</div>${sv.map((s,i)=>{
+    let line='';try{const r=trEval(s.f,s.g,s.q),v=trVerdict(r);line=`${v.h} (semana ${trSg(r.gW)} · largo ${trSg(r.gL)}/sem)`}catch(_){line='Ya no se puede evaluar: cambió algún roster.'}
+    return `<div class="item"><div class="grow"><div class="note"><b>${esc(trName(s.f))}</b></div><div class="nm" style="font-weight:600">Das: ${s.g.map(esc).join(' + ')}</div><div class="nm" style="font-weight:600">Recibes: ${s.q.map(esc).join(' + ')}</div><div class="meta">${line}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="chip" data-topen="${i}">Abrir</button><button class="chip" data-tdel="${i}">Borrar</button></div></div>`}).join('')}</div>`:'';
+  return form.replace('@@BAR@@',bar)+res+list;
+}
+function offerView(){
+  const t=st.tos||'o';
+  const sub=`<div class="glass card"><div class="chips">${[['o','Mi oferta'],['j','Jugador']].map(([k,l])=>`<button class="chip ${t===k?'on':''}" data-tos="${k}">${l}</button>`).join('')}</div></div>`;
+  return sub+(t==='j'?trFindView():offerMine());
+}
+function trTap(d){                              // lo que hacen los botones de Trades; devuelve true si lo manejó
+  if(d.trm){st.trm=d.trm;render();return true}
+  if(d.trf!==undefined){st.trf=Number(d.trf)||0;render();return true}
+  if(d.trd){st.trd=d.trd;render();return true}
+  if(d.tos){st.tos=d.tos;render();return true}
+  if(d.trp!==undefined){st.trp=d.trp;render();return true}
+  if(d.tjd||d.tjm||d.tjf||d.tjq||d.tjg||d.tjpf!==undefined){
+    const J=st.toj||(st.toj={d:'q',f:0,q:[],g:[],m:'w',pf:0});
+    if(d.tjd){J.d=d.tjd;J.q=[];J.g=[]}
+    else if(d.tjm)J.m=d.tjm;
+    else if(d.tjf){J.f=Number(d.tjf);J.q=[]}
+    else if(d.tjq)J.q=J.q.includes(d.tjq)?J.q.filter(x=>x!==d.tjq):[...J.q,d.tjq].slice(-2);
+    else if(d.tjg)J.g=J.g.includes(d.tjg)?J.g.filter(x=>x!==d.tjg):[...J.g,d.tjg].slice(-2);
+    else J.pf=Number(d.tjpf)||0;
+    render();return true}
+  if(d.trs!==undefined){st.trs=d.trs;render();return true}
+  if(d.trf2){st.tro={f:Number(d.trf2),g:[],q:[]};render();return true}
+  if(d.og||d.oq){const o=st.tro,k=d.og?'g':'q',n=d.og||d.oq;o[k]=o[k].includes(n)?o[k].filter(x=>x!==n):[...o[k],n].slice(-2);render();return true}
+  if(d.tsave){const a=trSaved(),o=st.tro;if(a.some(s=>s.key===d.tsave))return true;a.unshift({key:d.tsave,f:o.f,g:[...o.g],q:[...o.q]});trSaveList(a);render();return true}
+  if(d.topen!==undefined){const s=trSaved()[Number(d.topen)];if(s){st.tro={f:s.f,g:[...s.g],q:[...s.q]};render();window.scrollTo(0,0)}return true}
+  if(d.tdel!==undefined){const a=trSaved();a.splice(Number(d.tdel),1);trSaveList(a);render();return true}
+  if(d.tload){const key=d.tload,i=key.indexOf('|'),j=key.indexOf('>');st.tro={f:Number(key.slice(0,i)),g:key.slice(i+1,j).split(',').filter(Boolean),q:key.slice(j+1).split(',').filter(Boolean)};st.tab='trade';st.trm='o';st.tos='o';
+    if(st.sheet){st.sheetStack=[];st.sheet=null;renderSheet();try{if(history.state&&history.state.sheet)history.back()}catch(_){}}render();window.scrollTo(0,0);return true}
+  if(d.tgo){const e=document.getElementById('trres');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});return true}
+  if(d.tcopy){const el=document.getElementById('trpitch');if(el){const t=el.textContent;try{navigator.clipboard.writeText(t).then(()=>{},()=>{})}catch(_){}
+    try{const rg=document.createRange();rg.selectNodeContents(el);const s=window.getSelection();s.removeAllRanges();s.addRange(rg)}catch(_){}
+    const b=document.querySelector('[data-tcopy]');if(b){b.textContent='Copiado (o mantén presionado el texto)';setTimeout(()=>{if(b)b.textContent='Copiar mensaje'},2500)}}return true}
+  return false;
+}
+
+/* ---------- Mis ofertas · subtema "Jugador" ---------- */
+const TR_PRI=[['w','Esta semana'],['l','Largo plazo'],['d','Discreta']];
+function trFindView(){
+  const J=st.toj||(st.toj={d:'q',f:0,q:[],g:[],m:'w',pf:0});
+  const A=trTeam(S.me),frs=S.teams.filter(t=>t.id!==S.me);
+  if(!J.f||!frs.some(t=>t.id===J.f))J.f=frs[0].id;
+  if(J.pf&&!frs.some(t=>t.id===J.pf))J.pf=0;
+  const dir=J.d||'q',mode=J.m||'w',B=trTeam(J.f);
+  J.q=J.q.filter(n=>B.by[n]);J.g=J.g.filter(n=>A.by[n]);
+  const byE=T=>[...T.E].sort((a,b)=>b.l.e-a.l.e);
+  const tag=(e,mine)=>`${esc(e.n)}${mine&&st.prot.has(e.n)?' 🔒':''}${e.out?' · fuera':''}`;
+  const dch=[['q','Me ofrecen a…'],['g','Yo doy a…']].map(([k,l])=>`<button class="chip ${dir===k?'on':''}" data-tjd="${k}">${l}</button>`).join('');
+  const pch=TR_PRI.map(([k,l])=>`<button class="chip sm ${mode===k?'on':''}" data-tjm="${k}">${l}</button>`).join('');
+  const dsc=mode==='d'?`<div class="chips" style="margin-top:8px">${[['s','Muy discreta'],['m','Moderada'],['x','Máxima']].map(([k,l])=>`<button class="chip sm ${(st.trd||'m')===k?'on':''}" data-trd="${k}">${l}</button>`).join('')}</div>`:'';
+  let pick;
+  if(dir==='q')pick=`<div class="note" style="margin:12px 0 6px">Compañero que te lo ofrece</div><div class="chips sc">${frs.map(t=>`<button class="chip ${J.f===t.id?'on':''}" data-tjf="${t.id}">${esc(tn(t))}</button>`).join('')}</div>
+    <div class="note" style="margin:12px 0 6px"><b>Te ofrece a</b> (hasta 2)</div><div class="chips">${byE(B).map(e=>`<button class="chip sm ${J.q.includes(e.n)?'on':''}" data-tjq="${esc(e.n)}">${tag(e,false)}</button>`).join('')}</div>`;
+  else pick=`<div class="note" style="margin:12px 0 6px"><b>Tú das a</b> (hasta 2)</div><div class="chips">${byE(A).map(e=>`<button class="chip sm ${J.g.includes(e.n)?'on':''}" data-tjg="${esc(e.n)}">${tag(e,true)}</button>`).join('')}</div>
+    <div class="note" style="margin:12px 0 6px">Buscar con</div><div class="chips sc"><button class="chip ${!J.pf?'on':''}" data-tjpf="0">Todos</button>${frs.map(t=>`<button class="chip ${J.pf===t.id?'on':''}" data-tjpf="${t.id}">${esc(tn(t))}</button>`).join('')}</div>`;
+  const intro=dir==='q'
+    ?`Un amigo te dice “te doy a X, ¿qué me ofreces?”. Elige a X y busco qué darle de tu roster. No uso tus intocables 🔒 para dar.`
+    :`Tú dices “doy a X, ¿qué me ofrecen?”. Elige a uno o dos de tus jugadores y busco qué te pueden dar tus amigos a cambio.`;
+  const form=`<div class="glass card"><h3>Jugador</h3><div class="note" style="margin:6px 0 10px">${intro}</div><div class="chips">${dch}</div>
+    <div class="note" style="margin:12px 0 6px">Qué priorizar</div><div class="chips">${pch}</div>${dsc}${pick}</div>`;
+  const fixed=dir==='q'?J.q:J.g;
+  if(!fixed.length)return form+`<div class="glass card"><div class="note">Elige al menos un jugador para ver opciones.</div></div>`;
+  const R=trFind(dir,dir==='q'?J.f:J.pf,fixed,mode),L=R.list;
+  const E=TR_EPS,H=trHor();
+  let msg;
+  if(!L.length)msg=dir==='q'&&R.best<0.88
+    ?`Por nombre y promedio, ninguna combinación de tus jugadores (sin tus intocables 🔒) iguala el valor de ${fixed.map(esc).join(' + ')}: la más cercana se ve al ${Math.floor(R.best*100)}% de lo que él pide. Para cerrarlo tendrías que ofrecer a uno de tus intocables; pruébalo en “Mi oferta”.`
+    :`No encontré nada que a tu amigo le parezca razonable con ${fixed.map(esc).join(' + ')}${mode==='d'?'. Prueba con la discreción “Máxima” o con otra prioridad.':'. Prueba con otra prioridad o con otro jugador.'}`;
+  else{
+    const top=L[0].gain,pri=mode==='w'?H.wkLab:mode==='l'?'largo plazo':'semana normal';
+    msg=top>=E?`Estas son las mejores opciones para ti en ${pri}, ordenadas por lo que ganas multiplicado por la chance de que acepte.`
+      :`<b>Ninguna opción te suma de forma clara en ${pri}</b> (la mejor te da ${trSg(top)} pts). Las muestro igual por si necesitas cerrar el trato; revisa el desglose.`;
+  }
+  const head=dir==='q'?`Qué darle a ${esc(trName(J.f))} por ${fixed.map(esc).join(' + ')}`:`Qué te ofrecen por ${fixed.map(esc).join(' + ')}`;
+  return form+`<div class="glass card"><h3>Opciones</h3><div class="note" style="margin:6px 0 4px"><b>${head}</b></div><div class="note" style="margin:0 0 4px">${msg}${L.length?` Toca una para ver el desglose. Revisé ${R.n} combinaciones finalistas.`:''}</div>${L.map(r=>trRow(r,mode)).join('')}</div>`;
+}
+
+/*TR-END*/
+const TABS=[['roster','Roster'],['liga','Liga'],['agents','Agentes'],['plan','Plan'],['gold','Minas'],['trade','Trades']];
+/* ---------- hojas de detalle ---------- */
+const barRow=(l,v,max)=>`<div class="row" style="padding:4px 0"><div style="width:86px" class="note">${l}</div><div class="grow"><div class="bar"><i style="width:${v==null?0:Math.max(3,Math.min(100,v/max*100))}%"></i></div></div><div class="num" style="width:44px;text-align:right"><b>${f1(v)}</b></div></div>`;
+function schedRows(p,hd){
+  return hd.map(d=>{const g=game(p.t,d);return `<tr><td style="text-align:left">${dl(d)}</td><td>${g?esc(g.opp)+' '+tm12(g.time):'<span class="mut">sin partido</span>'}</td><td class="y">${g?'≈'+f0(val(p,d)):'–'}</td></tr>`}).join('');
+}
+function playerSheet(name){
+  const p=findAny(name); if(!p)return '<div class="mut">No encontré a este jugador.</div>';
+  const mineR=roster(team(S.me)), mine=p.owner===S.me, fa=p.owner===0;
+  const owner=fa?'Agente libre':(mine?'Tu equipo':tn(team(p.owner)));
+  const hdW=hdays('c'), hdN=hdays('n'), gW=gamesIn(p.t,hdW), gN=gamesIn(p.t,hdN), sig=days().find(d=>d>=todayKey()&&game(p.t,d)), reg=M().regreso(p);
+  const why=[];
+  const tr=(p.l15!=null&&p.s!=null)?p.l15-p.s:null;
+  if(tr!=null&&tr>=3)why.push(`Viene subiendo: ${f1(p.l15)} en sus últimos 15 partidos contra ${f1(p.s)} de promedio de temporada.`);
+  if(tr!=null&&tr<=-3)why.push(`Viene bajando: ${f1(p.l15)} en sus últimos 15 contra ${f1(p.s)} de temporada.`);
+  if(p.mn!=null)why.push(p.mn>=28?`Juega ${f0(p.mn)} minutos por partido: rol sólido.`:p.mn<20?`Solo ${f0(p.mn)} minutos por partido: rinde menos de lo que parece y es más riesgoso.`:`Juega ${f0(p.mn)} minutos por partido.`);
+  why.push(`${gW} partido${gW===1?'':'s'} lo que resta de esta semana y ${gN} la siguiente.`);
+  if(p.inj==='DTD')why.push(`Está en día a día: cuento ${Math.round(st.dtd*100)}% de que juegue su próximo partido, y más en los siguientes. Eso no baja su nivel por partido.`);
+  if(p.inj==='O'||p.inj==='IR')why.push(`Está fuera: no cuento su próximo partido${reg?`. ESPN espera que vuelva el ${dl(reg).toLowerCase()}`:'; después, la probabilidad de que vuelva sube poco a poco'}.`);
+  if(fa&&p.own!=null)why.push(p.own<50?`Solo ${f0(p.own)}% de las ligas lo tiene: poca gente lo está viendo.`:`${f0(p.own)}% de las ligas lo tiene.`);
+  if(fa&&p.ws==='W')why.push('Está en waivers: no lo puedes tener hasta la próxima semana.');
+  let role='';
+  if(mine){
+    const rk=rankIn(mineR,p),AP=autoProt(mineR);
+    const days_=hdW.concat(hdN).filter(d=>game(p.t,d));
+    let st_=0;for(const d of days_){const o=planDay(mineR,d);if(o.assign.some(a=>a.p.n===p.n))st_++}
+    role=`<div class="glass card"><h3>En tu alineación</h3><div class="meta" style="margin-top:8px">Es el #${rk} de tu roster por rendimiento esperado. ${st.prot.has(p.n)?'Lo marcaste como no soltar.':AP.has(p.n)?'La app lo protege sola: está entre tus 7 mejores.':'No está protegido: podría salir en un cambio si aparece alguien claramente mejor.'}</div>
+      <div class="meta" style="margin-top:6px">${days_.length?`Con la mejor alineación sería titular ${st_} de ${days_.length} días con partido.`:'No tiene partidos en las próximas dos semanas.'}</div></div>`;
+  } else if(fa){
+    const sw=swapList(hdOf('b'),12).find(o=>o.add.n===p.n);
+    role=`<div class="glass card"><h3>¿Te conviene?</h3>${sw?`<div class="meta" style="margin-top:8px">Sí: soltando a <b>${esc(sw.drop.n)}</b> sumas ≈${f0(sw.gain)} pts en dos semanas. <span class="pill ${sw.label==='Para mucho tiempo'?'good':'amber'}">${sw.label}</span></div><div style="margin-top:10px"><button class="btn" data-sw="${esc(p.n)}|${esc(sw.drop.n)}|b">Ver desglose del cambio</button></div>`:`<div class="meta" style="margin-top:8px">Ahorita no encuentro un cambio que valga la pena: o no supera con claridad a tus jugadores soltables, o no te cabe en la alineación.</div>`}</div>`;
+  }
+  const hd=hdW.concat(hdN);
+  return `<div class="glass card"><div class="row" style="gap:14px">${av(p)}<div class="grow"><h2>${esc(p.n)}</h2><div class="meta">${p.t} · ${esc(p.pos)} · ${esc(owner)} ${badge(p.inj)}</div></div></div>
+    <div class="hero" style="margin-top:14px"><div class="stat"><div class="lab">Esperado por partido</div><div class="big">${f1(p.e)}</div><div class="note">pts fantasy${p.inj&&sig?` · ${Math.round(prob(p,sig)*100)}% de jugar el ${dsh(sig).toLowerCase()}`:''}</div></div>
+    <div class="stat"><div class="lab">Partidos jugados</div><div class="big">${p.gp||'–'}</div><div class="note">${p.mn!=null?f0(p.mn)+' min por partido':''}</div></div></div></div>
+    <div class="glass card"><h3>Por qué</h3><ul class="why">${why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    ${role}
+    <div class="glass card"><h3>Puntos fantasy por partido</h3><div style="margin-top:8px">${barRow('Temporada',p.s,70)}${barRow('Últ. 30',p.l30,70)}${barRow('Últ. 15',p.l15,70)}${barRow('Últ. 7',p.l7,70)}${barRow('Proy. ESPN',p.pr,70)}</div></div>
+    <div class="glass card"><h3>Calendario</h3><div class="scroll"><table class="wk"><tr><th style="text-align:left">Día</th><th>Rival</th><th>Esperado</th></tr>${schedRows(p,hd)}</table></div></div>`;
+}
+function swapSheet(a,d,k){
+  const f=findAny(a), p=findAny(d); if(!f||!p)return '<div class="mut">No encontré este cambio.</div>';
+  const hd=hdOf(k), R0=roster(team(S.me)), AP=autoProt(R0), Rd=sinDTD(R0), ev=swapEval(Rd,f,p,hd);
+  const lab=labelOf(f,p), fe=f.e, de=p.e;
+  const gWk=ev.rows.filter(r=>hdays('c').includes(r.day)).reduce((s,r)=>s+r.diff,0), gNx=ev.rows.filter(r=>hdays('n').includes(r.day)).reduce((s,r)=>s+r.diff,0);
+  let starts=0,play=0;for(const day of hd){if(game(f.t,day)){play++;const o=planDay(ev.R,day);if(o.assign.some(x=>x.p.n===f.n))starts++}}
+  const rk=rankIn(R0,p);
+  const bul=[];
+  bul.push(`${esc(f.n)} rinde ${f1(fe)} pts fantasy por partido y ${esc(p.n)} ${f1(de)}: ${fe>=de?'+':''}${f1(fe-de)} por partido.`);
+  bul.push(`${esc(f.n)} juega ${gamesIn(f.t,hdays('c'))} ${gamesIn(f.t,hdays('c'))===1?'partido':'partidos'} esta semana y ${gamesIn(f.t,hdays('n'))} la siguiente; ${esc(p.n)} juega ${gamesIn(p.t,hdays('c'))} y ${gamesIn(p.t,hdays('n'))}.`);
+  bul.push(play?`Entraría como titular en ${starts} de ${play} días con partido, respetando tus espacios por posición (${esc(f.pos)}).`:`No tiene partidos en este periodo.`);
+  bul.push(lab==='Para mucho tiempo'?`Es para mucho tiempo: rinde claramente más por partido y no solo por tener más juegos.`:`Es solo para esta semana: la ganancia viene sobre todo de que juega más partidos o de una racha, no de ser claramente mejor que ${esc(p.n)}.`);
+  bul.push(`${esc(p.n)} es el #${rk} de tu roster por rendimiento esperado${AP.has(p.n)?' (ojo: está entre tus mejores)':' y no está entre los 7 que la app protege'}.`);
+  if(f.inj==='DTD')bul.push(`${esc(f.n)} está en día a día: cuento ${Math.round(st.dtd*100)}% de que juegue su próximo partido, y más en los siguientes.`);
+  if(p.inj==='DTD')bul.push(`${esc(p.n)} está en día a día, pero aquí lo cuento como sano: es una etiqueta de días y soltarlo es para siempre.`);
+  if(f.ws==='W')bul.push(`Está en waivers: solo cuenta desde la próxima semana.`);
+  const repl=replLevel(), gAll=k==='b'?ev.gain:swapEval(Rd,f,p,hdOf('b')).gain;
+  if(p.e>=repl&&p.e>fe+1)bul.push(`Ojo: ${esc(p.n)} rinde ${f1(p.e)} por partido, mejor que casi cualquier agente libre (≈${f0(repl)}). Si lo sueltas no lo recuperas: pasa a waivers con 1 día de espera y un compañero de la liga lo puede agarrar.`);
+  if(gAll<-1)bul.push(`Ojo: contando esta semana y la siguiente el cambio te cuesta ${f0(-gAll)} pts: lo que ganas ahora lo pierdes después.`);
+  if(gWk<-2)bul.push(`Ojo: te cuesta ${f0(-gWk)} pts esta semana. Si lo haces después del último partido de la semana (domingo), conservas a ${esc(p.n)} para sus partidos de ahora y no pierdes esos puntos.`);
+  bul.push('Gasta 1 de tus movimientos de la semana. Si sueltas a '+esc(p.n)+', un compañero de la liga lo puede recoger.');
+  const rows=ev.rows.filter(r=>Math.abs(r.diff)>0.05||game(f.t,r.day)||game(p.t,r.day)).map(r=>`<tr><td style="text-align:left">${dl(r.day)}</td><td>≈${f0(r.a)}</td><td>≈${f0(r.b)}</td><td class="y">${r.diff>=0?'+':''}${f0(r.diff)}</td></tr>`).join('');
+  return `<div class="glass card"><h3>Cambio</h3><div class="row" style="gap:10px;margin-top:10px">${av(f)}<div class="grow"><div class="note">Agregar</div><div class="nm" style="font-size:17px">${esc(f.n)}</div><div class="meta">${f.t} · ${esc(f.pos)} ${badge(f.inj)}</div></div></div>
+    <div class="row" style="gap:10px;margin-top:12px">${av(p)}<div class="grow"><div class="note">Soltar</div><div class="nm" style="font-size:17px">${esc(p.n)}</div><div class="meta">${p.t} · ${esc(p.pos)} ${badge(p.inj)}</div></div></div>
+    <div class="hero" style="margin-top:14px"><div class="stat"><div class="lab">Suma</div><div class="big">+${f0(ev.gain)}</div><div class="note">pts en ${k==='b'?'2 semanas':k==='rd'?'ese día':k==='rc'?'lo que resta de la semana':'el periodo'}</div></div><div class="stat"><div class="lab">Para</div><div class="big" style="font-size:26px;line-height:1.1">${lab}</div></div></div>
+    <div class="note" style="margin-top:8px">Esta semana ${gWk>=0?'+':''}${f0(gWk)} · siguiente ${gNx>=0?'+':''}${f0(gNx)}</div></div>
+    <div class="glass card"><h3>Por qué</h3><ul class="why">${bul.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div class="glass card"><h3>Día por día</h3><div class="note" style="margin:6px 0 8px">Puntos esperados de tu mejor alineación, sin el cambio y con el cambio.</div><div class="scroll"><table class="wk"><tr><th style="text-align:left">Día</th><th>Sin</th><th>Con</th><th>Dif.</th></tr>${rows}</table></div></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="chip" data-pl="${esc(f.n)}">Ver a ${esc(f.n)}</button><button class="chip" data-pl="${esc(p.n)}">Ver a ${esc(p.n)}</button></div>`;
+}
+function renderSheet(){
+  const el=document.getElementById('sheet'); if(!el)return;
+  const s=st.sheet;
+  if(!s){el.innerHTML='';el.className='';document.body.style.overflow='';return}
+  const body=s.t==='tr'?tradeSheet(s.k):s.t==='sw'?swapSheet(s.a,s.d,s.k):s.t==='rd'?radarSheet(s.n):s.t==='ds'?daySheet(s.a,s.d,s.day):playerSheet(s.n);
+  const keep=el.firstElementChild?el.scrollTop:0;
+  el.className='open';
+  el.innerHTML=`<div class="wrap"><div class="shbar"><button class="arrow" id="back" aria-label="Atrás">‹</button><div class="note">Desliza hacia la derecha para volver</div></div>${body}</div>`;
+  document.body.style.overflow='hidden';
+}
+function openSheet(s){st.sheetStack=(st.sheetStack||[]);if(st.sheet)st.sheetStack.push(st.sheet);else{try{history.pushState({sheet:1},'')}catch(_){}}st.sheet=s;renderSheet();const el=document.getElementById('sheet');if(el)el.scrollTop=0}
+function closeSheet(fromPop){
+  if(st.sheetStack&&st.sheetStack.length){st.sheet=st.sheetStack.pop();renderSheet();return}
+  st.sheet=null;renderSheet();
+  if(!fromPop){try{if(history.state&&history.state.sheet)history.back()}catch(_){}}
+}
+
+/* dibuja una parte; si falla, muestra el error ahí y deja viva al resto de la app */
+function seguro(vista,que){
+  try{return vista()}catch(e){console.error(e);return `<div class="glass card"><h3>Error en ${que}</h3><div class="note" style="margin-top:6px">No pude calcularlo (${esc(e&&e.message||e)}). Lo demás sigue funcionando y los datos se siguen actualizando.</div></div>`}
+}
+function render(){
+  if(picking()){st.dirty=true;return}
+  if(!S){pintaPuerta();return}
+  delete $('#app').dataset.puerta;
+  const VISTAS={roster:rosterView,liga:ligaView,agents:agentsView,plan:planView,trade:tradesView,gold:minasView};
+  const body=seguro(VISTAS[st.tab]||minasView,'esta pestaña');
+  const ae=document.activeElement, keepF=ae&&ae.id==='rq', cp=keepF?ae.selectionStart:0;
+  $('#app').innerHTML=ENSAYO()+seguro(header,'el recuadro de arriba')+body;
+  if(keepF){const n=$('#rq');if(n){n.focus();try{n.setSelectionRange(cp,cp)}catch(_){}}}
+  renderSheet();
+  $('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab ${st.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('');
+}
+
+/* ---------- entrada y sesión ----------
+   «No recordar» es la única forma de usar la app: la clave privada y los datos viven solo en estas variables (LL y S).
+   No se escriben en IndexedDB, localStorage, cookies ni archivos. Al salir, la página se recarga vacía. */
+const MIN_BLOQUEO=10;
+let LL=null,puerta={que:'frase',msg:''},oculta=0;
+const lista=()=>typeof Motor!=='undefined'&&typeof Cripto!=='undefined'&&typeof FIJO!=='undefined';
+/* suelta todo lo que hay en memoria y vacía la pantalla */
+function olvida(){
+  LL=null;S=null;for(const k of Object.keys(PREF))delete PREF[k];st.prot=new Set();st.protMio=false;st.sheetStack=[];st.sheet=null;
+  const f=$('#fr');if(f)f.value='';for(const q of ['#app','#tabs','#sheet']){const e=$(q);if(e)e.replaceChildren()}
+  delete $('#app').dataset.puerta;puerta={que:'frase',msg:''};
+}
+/* «Mostrar lo que escribo» copia la frase a un párrafo. El campo NUNCA deja de ser de contraseña: si lo fuera de texto, el navegador guardaría su contenido en el disco para restaurar la pestaña */
+function muestra(){const m=$('#fm'),f=$('#fr'),v=$('#fv');if(m)m.textContent=f&&v&&v.checked?f.value:''}
+function salir(){olvida();location.reload()}
+async function borraTodo(){olvida();try{localStorage.clear();sessionStorage.clear()}catch(_){}try{for(const b of await indexedDB.databases())indexedDB.deleteDatabase(b.name)}catch(_){}location.reload()}
+async function entrar(secreto){
+  let p;try{const r=await fetch('paquete.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;p=await r.json()}catch(_){throw new Error('No pude leer tu paquete de claves cifradas. Revisa tu internet e intenta otra vez.')}
+  await Cripto.validaPaquete(p,FIJO);            // antes de usar la frase: tiene que ser exactamente el paquete aprobado
+  LL=await Cripto.abrirLlaves(p,secreto);await leePref();
+}
+function pintaPuerta(){
+  const app=$('#app'),k=puerta.que;$('#tabs').innerHTML='';
+  if(app.dataset.puerta!==k){       // no se redibuja mientras escribes
+    app.dataset.puerta=k;
+    app.innerHTML=ENSAYO()+(k==='frase'?`<div class="glass card" style="margin-top:18vh"><h1 style="font-size:28px">Escribe tu frase</h1>
+      <p class="note" style="margin:6px 0 12px">Las 7 palabras, o tu código de recuperación. Este dispositivo no las recuerda.</p>
+      <form id="fe"><input type="text" name="username" autocomplete="username" value="Fantasy" readonly tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;height:0;width:0;border:0;padding:0">
+      <input class="sbox" id="fr" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Frase o código de recuperación" enterkeyhint="go">
+      <label class="note" style="display:flex;gap:8px;align-items:center;margin:10px 0;min-height:32px"><input type="checkbox" id="fv" style="width:20px;height:20px"> Mostrar lo que escribo</label>
+      <p id="fm" aria-hidden="true" style="overflow-wrap:anywhere;margin:0 0 10px"></p>
+      <button class="btn" id="fb" style="width:100%">Entrar</button></form><p class="note" id="pm" role="status" style="margin-top:10px"></p><p class="note" style="margin-top:10px">Identidad aprobada: ${esc((FIJO.identidad||'').slice(0,16).replace(/(.{4})(?=.)/g,'$1 '))}</p></div>`
+    :`<div class="glass card" style="margin-top:18vh"><p class="note" id="pm" role="status"></p>${k==='error'?'<button class="btn" id="refresh" style="margin-top:10px">Intentar otra vez</button>':''}</div>`);
+  }
+  const m=$('#pm');if(m)m.textContent=puerta.msg||(k==='cargando'?'Cargando…':'');
+}
+const ENSAYO=()=>typeof FIJO!=='undefined'&&FIJO.uso==='ensayo'?'<div class="glass card" id="ensayo"><b>Ensayo.</b> Liga inventada y claves desechables.</div>':'';
+let busy=false;
+const API_URL=()=>'https://api.github.com/repos/'+FIJO.repo+'/contents/data.json?ref=data';
+const DATA_URL=()=>'https://raw.githubusercontent.com/'+FIJO.repo+'/data/data.json';
+let lastLoad=0;
+/* descarga y abre. Devuelve {d} o {falla:'red'|'alterado'|'firma'|'frase'|'otra-clave'} */
+async function getData(){
+  // 1) API de GitHub (sin la caché de 5 min de raw); 2) raw, por si la primera falla o llega dañada
+  if(!LL)return {falla:'frase'};
+  let falla='red';const l=LL;
+  for(const [u,o] of [[API_URL()+'&t='+Date.now(),{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json'}}],[DATA_URL()+'?t='+Date.now(),{cache:'no-store'}]]){
+    let j;try{const r=await fetch(u,o);if(!r.ok)continue;j=await r.json()}catch(_){continue}
+    try{const d=await Cripto.abrirJSON(l,j,'datos',FIJO.robot);return LL===l?{d}:{falla:'frase'}}      // primero la firma del robot, después descifrar
+    catch(e){falla=['otra-clave','firma'].includes(e.tipo)?e.tipo:'alterado'}
+  }
+  return {falla};
+}
+function usaDatos(d){                            // primera lectura: coloca el día y los intocables
+  const primera=!S;S=Motor.normaliza(d);
+  if(!st.protMio&&cfg('prot'))st.prot=new Set(cfg('prot'));
+  if(primera)st.di=Math.max(0,days().indexOf(todayKey()));
+}
+async function load(manual){
+  if(busy)return; busy=true; st.refBusy=true; if(manual){st.refMsg='';}
+  let msg='';
+  try{
+    render();
+    const {d,falla}=await getData(); lastLoad=Date.now();
+    if(d){
+      if(S&&Date.parse(d.u)<Date.parse(S.u))msg='Aún no hay lectura nueva del robot (el robot lee ESPN cada ~2 min).';      // una copia vieja no pisa a la nueva
+      else{const nuevo=!S||Date.parse(d.u)>Date.parse(S.u), cambio=!S||JSON.stringify(d.teams.map(t=>t.pts))!==JSON.stringify(S.teams.map(t=>t.pts)); usaDatos(d);
+        msg=nuevo?(cambio?'Datos nuevos de ESPN.':'Revisado: ESPN no tiene cambios nuevos.'):'Aún no hay lectura nueva del robot (el robot lee ESPN cada ~2 min).';}
+    }
+    else if(falla==='frase'){S=null;puerta={que:'frase',msg:puerta.msg}}
+    else{
+      const F={alterado:['La última descarga llegó dañada; se muestra la lectura anterior.','Los datos llegaron dañados y no los puedo abrir. Intenta otra vez en unos minutos.'],firma:['Rechacé la última descarga: no está firmada por tu robot. Se muestra la lectura anterior.','Rechacé los datos: no están firmados por tu robot.'],'otra-clave':['Rechacé la última descarga: es de otras claves. Se muestra la lectura anterior.','Los datos se cerraron con otras claves. Recarga la app.'],red:['No pude leer los datos; se muestran los últimos que tenía.','No pude leer los datos. Revisa tu internet.']}[falla];
+      msg=F[0];if(!S)puerta={que:'error',msg:F[1]};
+    }
+  }catch(e){console.error(e);msg='Algo falló al actualizar ('+(e&&e.message||e)+').';if(!S)puerta={que:'error',msg}}
+  finally{busy=false; st.refBusy=false; st.refMsg=manual||/dañada|Rechacé/.test(msg)?msg:'';}      // pase lo que pase, la siguiente actualización queda libre
+  render();
+}
+function arranca(){
+  const no=!lista()?'No cargaron todos los archivos de la app. Revisa tu internet y recarga.':!window.crypto||!crypto.subtle?'Este navegador no puede abrir datos cifrados. Usa Safari o Chrome actualizados.':!FIJO.origen||!FIJO.repo||!FIJO.identidad||!FIJO.robot?'Esta copia de la app no está configurada.':location.origin!==FIJO.origen?'La app no funciona en este dominio.':'';
+  if(no){$('#tabs').replaceChildren();const c=document.createElement('div');c.className='glass card';c.textContent=no;$('#app').replaceChildren(c);puerta={que:'cerrada',msg:no};return}
+  render();
+}
+if(typeof document!=='undefined'){
+  document.addEventListener('click',e=>{
+    const tp=e.target.closest('[data-pl],[data-sw],[data-rd],[data-ds],[data-goad],[data-tr]');
+    if(tp&&!e.target.closest('[data-prot]')){
+      if(tp.dataset.goad){st.tab='agents';st.ad=tp.dataset.goad;if(st.sheet){st.sheetStack=[];st.sheet=null;renderSheet()}render();window.scrollTo(0,0);}
+      else if(tp.dataset.ds){const [a,d,day]=tp.dataset.ds.split('|');openSheet({t:'ds',a,d,day});}
+      else if(tp.dataset.sw){const [a,d,k]=tp.dataset.sw.split('|');openSheet({t:'sw',a,d,k});}
+      else if(tp.dataset.rd){openSheet({t:'rd',n:tp.dataset.rd});}
+      else if(tp.dataset.tr){openSheet({t:'tr',k:tp.dataset.tr});}
+      else openSheet({t:'pl',n:tp.dataset.pl});
+      return;
+    }
+    const t=e.target.closest('button'); if(!t)return;
+    if(t.id==='back'){closeSheet();return}
+    if(t.id==='salir'||t.id==='borrar'){if(t.dataset.ok)t.id==='salir'?salir():borraTodo();else{t.dataset.ok='1';t.textContent=t.id==='salir'?'Toca otra vez para cerrar':'Toca otra vez para borrar todo'}return}
+    if(heroTap(t))return;
+    if(trTap(t.dataset))return;
+    if(t.dataset.tab){st.tab=t.dataset.tab;render();window.scrollTo(0,0);}
+    else if(t.id==='refresh')load(true);
+    else if(t.id==='prev'&&st.di>0){st.di--;render();}
+    else if(t.id==='next'&&st.di<days().length-1){st.di++;render();}
+    else if(t.dataset.rm){st.rmode=t.dataset.rm;render();}
+    else if(t.dataset.mt){st.mt=t.dataset.mt;render();}
+    else if(t.dataset.rh){st.rh=t.dataset.rh;renderSheet();}
+    else if(t.dataset.view){st.view=t.dataset.view;render();}
+    else if(t.dataset.wk){st.wk=t.dataset.wk;render();}
+    else if(t.dataset.ad!==undefined){st.ad=t.dataset.ad||null;render();}
+    else if(t.dataset.pos){st.pos=t.dataset.pos;render();}
+    else if(t.id==='hide'){st.hide=!st.hide;render();}
+    else if(t.dataset.h){st.h=t.dataset.h;render();}
+    else if(t.dataset.prot){const n=t.dataset.prot;st.prot.has(n)?st.prot.delete(n):st.prot.add(n);guardaPref('prot',[...st.prot]);render();}
+  });
+  document.addEventListener('submit',async e=>{
+    if(e.target.id!=='fe')return;e.preventDefault();
+    const i=$('#fr'),b=$('#fb'),m=$('#pm');if(b.disabled)return;b.disabled=true;b.textContent='Abriendo…';m.textContent='';
+    await new Promise(r=>setTimeout(r,30));
+    const sec=i.value;i.value='';muestra();      // el campo se vacía antes de probar: si falla, la frase no se queda escrita
+    try{await entrar(sec);puerta={que:'cargando',msg:''};await load(false)}
+    catch(x){puerta={que:'frase',msg:x.message||'No pude abrir.'};const p=$('#pm');if(p)p.textContent=puerta.msg;const f=$('#fr');if(f)f.focus()}
+    finally{const q=$('#fb');if(q){q.disabled=false;q.textContent='Entrar'}}
+  });
+  document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('select[data-hsel]'))st.pick=Date.now()});
+  document.addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches('select[data-hsel]')){st.pick=0;if(st.dirty){st.dirty=false;render()}}});
+  document.addEventListener('change',e=>{
+    const x=e.target;if(x.id==='fv'){muestra();return}
+    if(!x.matches||!x.matches('select[data-hsel]'))return;
+    if(x.dataset.hsel==='p')st.hp=x.value==='d'?'d':'w';else st.hr=Number(x.value)||0;
+    heroSave();updHero();
+  });
+  document.addEventListener('input',e=>{ if(e.target.id==='fr'){muestra();return} if(e.target.id==='rq'){st.q=e.target.value;const r=$('#rres');if(r)r.innerHTML=radarResults();return} if(e.target.id==='dtd'){st.dtd=Number(e.target.value)/100;const v=$('#dtdv');if(v)v.textContent=e.target.value+'%';clearTimeout(window.__dt);window.__dt=setTimeout(render,250);} });
+  window.addEventListener('popstate',()=>{if(st.sheet){st.sheetStack=[];st.sheet=null;renderSheet()}});
+  let tx=0,ty=0;
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY},{passive:true});
+  document.addEventListener('touchend',e=>{if(!st.sheet)return;const t=e.changedTouches[0];const dx=t.clientX-tx,dy=Math.abs(t.clientY-ty);if(dx>80&&dy<70&&!e.target.closest('.scroll'))closeSheet()},{passive:true});
+  document.addEventListener('error',e=>{if(e.target&&e.target.tagName==='IMG')e.target.remove()},true);      // foto que no existe
+  /* en segundo plano la pantalla se tapa; si pasan MIN_BLOQUEO minutos, se cierra la sesión */
+  const vence=()=>oculta&&Date.now()-oculta>=MIN_BLOQUEO*60000;
+  document.addEventListener('visibilitychange',()=>{
+    document.documentElement.classList.toggle('tapada',document.hidden);const v=$('#fv');if(document.hidden&&v){v.checked=false;muestra()}
+    if(document.hidden){oculta=Date.now();return}
+    if(LL&&vence()){salir();return}
+    oculta=0;if(LL&&Date.now()-lastLoad>60000)load(false);
+  });
+  setInterval(()=>{if(!LL)return;if(vence())salir();else if(!document.hidden)load(false)},3*60*1000);
+  /* al salir de la página no queda nada; si el navegador la guardó para «atrás», vuelve vacía */
+  window.addEventListener('pagehide',()=>{const f=$('#fr');if(f){f.value='';muestra()}if(LL||S){olvida();render()}});window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+  arranca();
+}
+</script>
+</body>
+</html>
