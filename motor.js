@@ -7,7 +7,8 @@
        val(p,día)     p.e × prob × ajuste por rival: lo que suma ese día
        planDay(R,día) mejor alineación del día, respetando a los que ya empezaron
        proy(equipo)   lo que lleva + lo que falta: el número que muestran Esperados, Semana completa y Liga
-       swapEval / swapList / goldList   cambios de agente libre por jugador */
+       swapEval / swapList / goldList   cambios de agente libre por jugador
+       cabe(R,f,d)    ¿ESPN deja agregar a f soltando a d? (máximo por posición) */
 (function(raiz){
 'use strict';
 /* ---------- fechas: siempre 'AAAA-MM-DD', así el orden de texto es el orden real aunque cambie el año ---------- */
@@ -42,14 +43,20 @@ const SLOTS=[['PG',['PG']],['SG',['SG']],['SF',['SF']],['PF',['PF']],['C',['C']]
 /* disponibilidad: ajustada con lo que pasó del 21 nov al 29 dic 2026 (122 jugadores). Ver prob(). */
 const DISP={base:.75,peso:30,lam:.87,lamLarga:.96,dtd:.6,temporada:82};
 
+/* ---------- máximo por posición ----------
+   ESPN cuenta a cada jugador SOLO en su posición principal (la que él decide, no todas donde puede jugar), no cuenta
+   al que está en IR y revisa cómo queda el roster completo. TOPE es el de esta liga si ESPN no manda el suyo. */
+const POS5=['PG','SG','SF','PF','C'],TOPE=4;
+function ppal(pp,pos){const l=String(pos||'').split('/');return pp&&l.includes(pp)?pp:l.length===1&&POS5.includes(l[0])?l[0]:null}   // null = no se sabe todavía
+
 /* puntos por partido jugado. Un 0 (o vacío) en una ventana es "no jugó", no "rindió cero": se ignora y pesan más las demás */
 function media(p){
   let a=0,b=0;
   for(const k in PESOS){const v=p[k];if(v==null||v===0)continue;a+=v*PESOS[k];b+=PESOS[k]}
   return b?a/b:0;
 }
-const mkP=a=>{const p={n:a[0],t:a[1],slot:a[2],inj:a[3],pos:a[4],s:a[5],gp:a[6],l7:a[7],l15:a[8],l30:a[9],pr:a[10],mn:a[11],id:a[12],ret:a[13]||null};p.e=media(p);return p};
-const mkF=a=>{const p={n:a[0],t:a[1],slot:'FA',inj:a[2],pos:a[3],s:a[4],gp:a[5],l7:a[6],l15:a[7],l30:a[8],pr:a[9],mn:a[10],ws:a[11],own:a[12],id:a[13],ret:a[14]||null};p.e=media(p);return p};
+const mkP=a=>{const p={n:a[0],t:a[1],slot:a[2],inj:a[3],pos:a[4],s:a[5],gp:a[6],l7:a[7],l15:a[8],l30:a[9],pr:a[10],mn:a[11],id:a[12],ret:a[13]||null,pp:ppal(a[14],a[4])};p.e=media(p);return p};
+const mkF=a=>{const p={n:a[0],t:a[1],slot:'FA',inj:a[2],pos:a[3],s:a[4],gp:a[5],l7:a[6],l15:a[7],l30:a[8],pr:a[9],mn:a[10],ws:a[11],own:a[12],id:a[13],ret:a[14]||null,pp:ppal(a[15],a[3])};p.e=media(p);return p};
 const isOut=p=>p.inj==='O'||p.inj==='IR'||p.inj==='SUS';
 const _sfc={};
 function slotsFor(p){let o=_sfc[p.pos];if(o)return o;const ps=p.pos.split('/');o=[];SLOTS.forEach((s,i)=>{if(s[1]===null||s[1].some(x=>ps.includes(x)))o.push(i)});return _sfc[p.pos]=o}
@@ -219,6 +226,11 @@ function crear(S,ahora,op){
     const have=h==='c'?t.pts:0,add=dias.reduce((a,x)=>a+x.add,0);
     r={t,have,hoy:h==='c'?dias[0].add:0,add,fin:have+add,dias};_py.set(k,r);return r;
   }
+  /* ---------- máximo por posición ---------- */
+  const tope=k=>{const v=S.pl&&S.pl[k];return v>0?v:TOPE};
+  function cuentaPos(R){const c={PG:0,SG:0,SF:0,PF:0,C:0};for(const p of R)if(p.slot!=='IR'&&p.pp)c[p.pp]++;return c}
+  const excede=R=>{const c=cuentaPos(R);return POS5.filter(k=>c[k]>tope(k))};          // posiciones en las que R se pasa
+  const cabe=(R,f,d)=>!excede((d?R.filter(x=>x.n!==d.n):R).concat([{pp:f.pp,slot:'BE'}])).length;
   /* ---------- cambios de agente libre por jugador ---------- */
   const faPool=()=>{const seen=new Set(),out=[];for(const a of [...(S.fa||[]),...(S.fs||[])]){if(seen.has(a[0]))continue;seen.add(a[0]);const p=mkF(a);p.owner=0;out.push(p)}return out};
   const autoProt=R=>new Set(R.filter(p=>p.slot!=='IR').sort((a,b)=>b.e-a.e).slice(0,7).map(p=>p.n));
@@ -239,10 +251,10 @@ function crear(S,ahora,op){
   function swapList(hd,lim,prot){
     const R0=sinDTD(roster(team(S.me))),AP=autoProt(R0),bt={},out=[];
     const drops=R0.filter(p=>p.slot!=='IR'&&!prot.has(p.n)&&!AP.has(p.n)).sort((a,b)=>a.e-b.e).slice(0,6);
-    const fas=(S.fa||[]).map(mkF).filter(f=>!isOut(f)).map(f=>({f,v:valIn(f,hd)})).sort((a,b)=>b.v-a.v).slice(0,12);
+    const fas=(S.fa||[]).map(mkF).filter(f=>!isOut(f)&&drops.some(d=>cabe(R0,f,d))).map(f=>({f,v:valIn(f,hd)})).sort((a,b)=>b.v-a.v).slice(0,12);
     for(const {f} of fas){
       let best=null;
-      for(const d of drops){if(f.e<d.e+2)continue;const ev=swapEval(R0,f,d,hd,bt);if(!best||ev.gain>best.ev.gain)best={d,ev}}
+      for(const d of drops){if(f.e<d.e+2||!cabe(R0,f,d))continue;const ev=swapEval(R0,f,d,hd,bt);if(!best||ev.gain>best.ev.gain)best={d,ev}}
       if(best&&best.ev.gain>.5)out.push({add:f,drop:best.d,ev:best.ev,gain:best.ev.gain,label:labelOf(f,best.d)});
     }
     return out.sort((a,b)=>b.gain-a.gain).slice(0,lim);
@@ -252,8 +264,8 @@ function crear(S,ahora,op){
     return swapList([...hdays('c'),...hdays('n')],12,prot).filter(o=>o.gain>=12&&o.add.ws!=='W'&&soon.some(d=>game(o.add.t,d)));
   }
   return {S,hoy,hora,dtd,END,NS,NE,game,days,started,liveDay,hdays,horizon,gamesIn,gstate,dayPts,gameState,liveProj,prob,probResto,suele,regreso,teamGames,tmLg,mf,val,valIn,
-    planDay,fastDay,proy,roster,team,faPool,autoProt,sinDTD,swapEval,labelOf,swapList,goldList};
+    planDay,fastDay,proy,roster,team,faPool,autoProt,sinDTD,tope,cuentaPos,excede,cabe,swapEval,labelOf,swapList,goldList};
 }
-const Motor={normaliza,conAnio,masDias,diaSemana,crear,reloj,media,mkP,mkF,isOut,slotsFor,SLOTS,PESOS,DISP};
+const Motor={normaliza,conAnio,masDias,diaSemana,crear,reloj,media,mkP,mkF,isOut,slotsFor,SLOTS,PESOS,DISP,POS5,TOPE};
 raiz.Motor=Motor;if(typeof module!=='undefined'&&module.exports)module.exports=Motor;
 })(typeof globalThis!=='undefined'?globalThis:this);

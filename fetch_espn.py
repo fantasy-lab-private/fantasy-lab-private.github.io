@@ -20,6 +20,7 @@ OWNERS = {int(k): v for k, v in CFG.get("alias", {}).items()}
 TEAMS = {1:"ATL",2:"BOS",3:"NO",4:"CHI",5:"CLE",6:"DAL",7:"DEN",8:"DET",9:"GS",10:"HOU",11:"IND",12:"LAC",13:"LAL",14:"MIA",15:"MIL",16:"MIN",17:"BKN",18:"NY",19:"ORL",20:"PHI",21:"PHX",22:"POR",23:"SAC",24:"SA",25:"OKC",26:"UTAH",27:"WSH",28:"TOR",29:"MEM",30:"CHA"}
 ALIAS = {"UTA":"UTAH","WAS":"WSH","GSW":"GS","NYK":"NY","SAS":"SA","NOP":"NO","PHO":"PHX","BRK":"BKN"}
 SLOT = {0:"PG",1:"SG",2:"SF",3:"PF",4:"C",5:"G",6:"F",11:"UTIL",12:"BE",13:"IR"}
+PPAL = {1:"PG",2:"SG",3:"SF",4:"PF",5:"C"}   # posicion principal (defaultPositionId): la unica que cuenta para el maximo por posicion
 INJ = {"DAY_TO_DAY":"DTD","OUT":"O","INJURY_RESERVE":"IR","SUSPENSION":"SUS"}
 MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"]
 
@@ -130,7 +131,9 @@ def pdata(player):
         if gp and m: mn = r1(m / gp)
     eg = player.get("eligibleSlots", [])
     pos = "/".join(SLOT[i] for i in sorted(eg) if i in (0,1,2,3,4)) or "UTIL"
-    return dict(n=player["fullName"], t=TEAMS.get(player.get("proTeamId"), "?"),
+    pp = PPAL.get(player.get("defaultPositionId"))
+    if pp not in pos.split("/"): pp = None          # si ESPN mandara algo que no cuadra, mejor no usarlo
+    return dict(pp=pp, n=player["fullName"], t=TEAMS.get(player.get("proTeamId"), "?"),
         inj=INJ.get(player.get("injuryStatus", ""), ""), pos=pos,
         s=avg(player, f"00{SEASON}"), gp=int(gp or 0), l7=avg(player, f"01{SEASON}"),
         l15=avg(player, f"02{SEASON}"), l30=avg(player, f"03{SEASON}"),
@@ -194,6 +197,11 @@ def league_extra(d, mu):
         ir = cnt.get("13")
         if isinstance(ir, (int, float)) and 0 <= ir <= 5: x["ir"] = int(ir)
     except Exception as e: print("rs fallo", type(e).__name__)
+    try:      # maximo de jugadores por posicion principal (-1 = sin maximo)
+        lim = (st.get("rosterSettings") or {}).get("positionLimits") or {}
+        pl = {n: int(lim[str(k)]) for k, n in PPAL.items() if isinstance(lim.get(str(k)), (int, float))}
+        if pl: x["pl"] = pl
+    except Exception as e: print("pl fallo", type(e).__name__)
     try:
         ts = st.get("tradeSettings") or {}
         tr = {}
@@ -348,7 +356,7 @@ def lee_y_publica(tmp):
         r = []
         for en in t["roster"]["entries"]:
             p = pdata(en["playerPoolEntry"]["player"])
-            r.append([p["n"], p["t"], SLOT.get(en["lineupSlotId"], "BE"), p["inj"], p["pos"], p["s"], p["gp"], p["l7"], p["l15"], p["l30"], p["pr"], p["mn"], p["id"], ret_date(en)])
+            r.append([p["n"], p["t"], SLOT.get(en["lineupSlotId"], "BE"), p["inj"], p["pos"], p["s"], p["gp"], p["l7"], p["l15"], p["l30"], p["pr"], p["mn"], p["id"], ret_date(en), p["pp"]])
         teams.append({"id": tid, "name": t.get("name") or (t.get("location", "") + " " + t.get("nickname", "")).strip(),
             "owner": OWNERS.get(tid, ""), "rec": f"{rec.get('wins', 0)}-{rec.get('losses', 0)}", "acq": int(acq),
             "pts": pts.get(tid, 0), "live": live.get(tid, 0), "by": by.get(tid, {}), "pd": pdt.get(tid, {}), "r": r})
@@ -363,7 +371,7 @@ def lee_y_publica(tmp):
         if p["gp"] < 1: continue
         own = round((en["player"].get("ownership") or {}).get("percentOwned", 0))
         ws = "W" if en.get("status") == "WAIVERS" else "F"
-        row = [p["n"], p["t"], p["inj"], p["pos"], p["s"], p["gp"], p["l7"], p["l15"], p["l30"], p["pr"], p["mn"], ws, own, p["id"], ret_date(en)]
+        row = [p["n"], p["t"], p["inj"], p["pos"], p["s"], p["gp"], p["l7"], p["l15"], p["l30"], p["pr"], p["mn"], ws, own, p["id"], ret_date(en), p["pp"]]
         if p["gp"] < 4: extra.append(row); continue          # muestra muy chica: solo para el buscador
         fas.append((max(v for v in (p["l15"], p["l30"], p["s"]) if v is not None) if any(v is not None for v in (p["l15"], p["l30"], p["s"])) else 0, row, p))
     fas.sort(key=lambda x: -x[0])
